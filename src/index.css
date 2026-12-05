@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-desk: #f6f4ef;
+  --bg-surface: #ffffff;
+  --bg-paper: #fcfbf7;
+  --bg-muted: #eeebe2;
+  --border-hairline: #dfd9cc;
+  --text-ink: #171614;
+  --text-secondary: #4e4a42;
+  --text-tertiary: #757065;
+
+  --brand-primary: #14534a;
+  --brand-primary-hover: #0e3d36;
+  --brand-soft: #e4f0ed;
+
+  --confirmed-text: #116149;
+  --confirmed-bg: #e6f4ee;
+  --confirmed-border: #7fc4ad;
+
+  --unclear-text: #8c4d03;
+  --unclear-bg: #fdf2dc;
+  --unclear-border: #e5b35c;
+
+  --missing-text: #7a284b;
+  --missing-bg: #fae9f0;
+  --missing-border: #d98fb0;
+}
+
+.dark {
+  --bg-desk: #111110;
+  --bg-surface: #1b1a18;
+  --bg-paper: #171614;
+  --bg-muted: #242320;
+  --border-hairline: #312f2a;
+  --text-ink: #f3f1eb;
+  --text-secondary: #bab4a8;
+  --text-tertiary: #8f897e;
+
+  --brand-primary: #4eb8a8;
+  --brand-primary-hover: #6ad0c1;
+  --brand-soft: #162e2a;
+
+  --confirmed-text: #6de2bb;
+  --confirmed-bg: #102a22;
+  --confirmed-border: #2a785e;
+
+  --unclear-text: #fbbf58;
+  --unclear-bg: #2b200d;
+  --unclear-border: #916117;
+
+  --missing-text: #f395bd;
+  --missing-bg: #2c1420;
+  --missing-border: #8e3c62;
+}
+
+body {
+  background-color: var(--bg-desk);
+  color: var(--text-ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

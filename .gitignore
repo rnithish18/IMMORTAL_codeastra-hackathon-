@@ -1,0 +1,23 @@
+# Logs & build artifacts
+node_modules
+dist
+dist-ssr
+coverage
+playwright-report
+test-results
+*.local
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+.env.*
+
+# Scratch / prompt files
+_tmp_vite
+Antigravity Build Prompt BriefReady.md
