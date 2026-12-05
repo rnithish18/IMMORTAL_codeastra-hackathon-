@@ -142,7 +142,14 @@ body {
   }
 }
 
+.print-only {
+  display: none;
+}
+
 @media print {
+  @page {
+    margin: 14mm;
+  }
   body {
     background: #ffffff !important;
     color: #111111 !important;
@@ -152,5 +159,14 @@ body {
   }
   .print-only {
     display: block !important;
+  }
+  .desk-shadow {
+    box-shadow: none !important;
+  }
+  .gap-hatch {
+    background-image: none !important;
+    border-style: dashed !important;
+    border-width: 1.5px !important;
+    border-color: #666666 !important;
   }
 }

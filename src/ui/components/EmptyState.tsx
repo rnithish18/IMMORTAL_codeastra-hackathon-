@@ -69,7 +69,7 @@ export function EmptyState() {
           </p>
         </div>
 
-        {/* Live animated micro-demo card */}
+        {/* Live animated micro-demo card with inline document schematic */}
         <aside
           aria-label="Example evidence extraction preview"
           className="lg:col-span-5 rounded-2xl border border-desk-border bg-desk-paper p-4 desk-shadow"
@@ -79,68 +79,120 @@ export function EmptyState() {
             <span>{state.caption}</span>
           </div>
 
-          <p className="mt-3 font-mono text-sm leading-relaxed text-desk-ink">
-            <span
-              className={
-                state.confirmedActive
-                  ? 'rounded px-1 py-0.5 bg-confirmed-bg text-confirmed-text confirmed-underline transition-colors duration-200'
-                  : 'transition-colors duration-200'
-              }
+          <div className="mt-3 flex items-start gap-3">
+            {/* Inline document schematic SVG (no stock art) */}
+            <svg
+              viewBox="0 0 64 76"
+              className="h-[76px] w-16 shrink-0 hidden sm:block"
+              fill="none"
+              aria-hidden="true"
             >
-              Build a{' '}
-              <span
-                className={
-                  state.unclearActive
-                    ? 'rounded px-1 bg-unclear-bg text-unclear-text unclear-wavy transition-colors duration-200'
-                    : 'transition-colors duration-200'
-                }
-              >
-                modern
-              </span>{' '}
-              website
-            </span>{' '}
-            <span
-              className={
-                state.unclearActive
-                  ? 'rounded px-1 py-0.5 bg-unclear-bg text-unclear-text unclear-wavy transition-colors duration-200'
-                  : 'transition-colors duration-200'
-              }
-            >
-              quickly
-            </span>
-          </p>
+              <rect
+                x="2"
+                y="2"
+                width="60"
+                height="72"
+                rx="8"
+                fill="var(--bg-surface)"
+                stroke="var(--border-hairline)"
+                strokeWidth="1.5"
+              />
+              <rect
+                x="10"
+                y="12"
+                width="44"
+                height="8"
+                rx="3"
+                fill={state.confirmedActive ? 'var(--confirmed-bg)' : 'var(--bg-muted)'}
+                stroke={state.confirmedActive ? 'var(--confirmed-border)' : 'transparent'}
+                strokeWidth="1"
+              />
+              <path
+                d="M10 30h26"
+                stroke={state.unclearActive ? 'var(--unclear-border)' : 'var(--border-hairline)'}
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray="3 3"
+              />
+              <rect
+                x="10"
+                y="40"
+                width="44"
+                height="10"
+                rx="3"
+                fill={state.missingActive ? 'var(--missing-bg)' : 'var(--bg-muted)'}
+                stroke={state.missingActive ? 'var(--missing-border)' : 'var(--border-hairline)'}
+                strokeWidth="1"
+                strokeDasharray="3 2"
+              />
+              <path d="M10 60h32" stroke="var(--border-hairline)" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
 
-          <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium transition-opacity duration-200 ${
-                state.confirmedActive
-                  ? 'border-confirmed-border bg-confirmed-bg text-confirmed-text opacity-100'
-                  : 'border-desk-border bg-desk-muted text-desk-tertiary opacity-40'
-              }`}
-            >
-              <CheckCircle2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-              Confirmed: website
-            </span>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium transition-opacity duration-200 ${
-                state.unclearActive
-                  ? 'border-unclear-border bg-unclear-bg text-unclear-text opacity-100'
-                  : 'border-desk-border bg-desk-muted text-desk-tertiary opacity-40'
-              }`}
-            >
-              <AlertTriangle className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-              Unclear: modern, quickly
-            </span>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border border-dashed px-2 py-0.5 font-medium transition-opacity duration-200 ${
-                state.missingActive
-                  ? 'border-missing-border bg-missing-bg text-missing-text opacity-100'
-                  : 'border-desk-border bg-desk-muted text-desk-tertiary opacity-40'
-              }`}
-            >
-              <CircleDashed className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-              Missing: budget, deadline
-            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-mono text-sm leading-relaxed text-desk-ink">
+                <span
+                  className={
+                    state.confirmedActive
+                      ? 'rounded px-1 py-0.5 bg-confirmed-bg text-confirmed-text confirmed-underline transition-colors duration-200'
+                      : 'transition-colors duration-200'
+                  }
+                >
+                  Build a{' '}
+                  <span
+                    className={
+                      state.unclearActive
+                        ? 'rounded px-1 bg-unclear-bg text-unclear-text unclear-wavy transition-colors duration-200'
+                        : 'transition-colors duration-200'
+                    }
+                  >
+                    modern
+                  </span>{' '}
+                  website
+                </span>{' '}
+                <span
+                  className={
+                    state.unclearActive
+                      ? 'rounded px-1 py-0.5 bg-unclear-bg text-unclear-text unclear-wavy transition-colors duration-200'
+                      : 'transition-colors duration-200'
+                  }
+                >
+                  quickly
+                </span>
+              </p>
+
+              <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium transition-opacity duration-200 ${
+                    state.confirmedActive
+                      ? 'border-confirmed-border bg-confirmed-bg text-confirmed-text opacity-100'
+                      : 'border-desk-border bg-desk-muted text-desk-tertiary opacity-40'
+                  }`}
+                >
+                  <CheckCircle2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                  Confirmed: website
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium transition-opacity duration-200 ${
+                    state.unclearActive
+                      ? 'border-unclear-border bg-unclear-bg text-unclear-text opacity-100'
+                      : 'border-desk-border bg-desk-muted text-desk-tertiary opacity-40'
+                  }`}
+                >
+                  <AlertTriangle className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                  Unclear: modern, quickly
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border border-dashed px-2 py-0.5 font-medium transition-opacity duration-200 ${
+                    state.missingActive
+                      ? 'border-missing-border bg-missing-bg text-missing-text opacity-100'
+                      : 'border-desk-border bg-desk-muted text-desk-tertiary opacity-40'
+                  }`}
+                >
+                  <CircleDashed className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                  Missing: budget, deadline
+                </span>
+              </div>
+            </div>
           </div>
         </aside>
       </div>
