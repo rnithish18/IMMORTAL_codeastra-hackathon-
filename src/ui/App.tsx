@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckSquare,
+  ClipboardCheck,
   ClipboardList,
   Download,
   FileCheck2,
+  Layers,
   MessageSquareMore,
   Printer,
   RefreshCw,
@@ -17,12 +19,21 @@ import {
   exportFullPlainText,
   type EditableBriefState,
 } from '../engine/export';
-import type { Analysis, ChecklistItem, QuestionItem } from '../engine/types';
+import { buildReadinessReport } from '../engine/readiness';
+import { buildRequirementCards } from '../engine/requirements';
+import type {
+  Analysis,
+  ChecklistItem,
+  MessageTone,
+  QuestionItem,
+  RequirementCard,
+} from '../engine/types';
 import { BriefEditor } from './components/BriefEditor';
 import { ChecklistEditor } from './components/ChecklistEditor';
 import { ClarityMeter } from './components/ClarityMeter';
 import { CommandPalette } from './components/CommandPalette';
 import { ConfirmModal } from './components/ConfirmModal';
+import { ConfirmationSheet } from './components/ConfirmationSheet';
 import { CopyButton } from './components/CopyButton';
 import { EmptyState } from './components/EmptyState';
 import { EvidenceThreads } from './components/EvidenceThreads';
@@ -33,12 +44,23 @@ import { InputPanel } from './components/InputPanel';
 import { Legend } from './components/Legend';
 import { OriginalPane } from './components/OriginalPane';
 import { QuestionsPanel } from './components/QuestionsPanel';
+import { ReadinessRadar } from './components/ReadinessRadar';
+import {
+  RequirementCards,
+  type RequirementTracking,
+} from './components/RequirementCards';
 import { ReviewTable, type LabelFilter } from './components/ReviewTable';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
 import { Toast } from './components/Toast';
 import { copyTextWithFallback } from './utils/clipboard';
 
-type WorkspaceTab = 'review' | 'brief' | 'checklist' | 'questions';
+type WorkspaceTab =
+  | 'review'
+  | 'requirements'
+  | 'brief'
+  | 'checklist'
+  | 'questions'
+  | 'confirmation';
 type PendingAction = { kind: 'clear' } | { kind: 'rerun'; text: string } | null;
 
 function getInitialTheme(): 'light' | 'dark' {
@@ -101,11 +123,18 @@ export default function App() {
   const [hoveredFindingId, setHoveredFindingId] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  // Editable outputs (preserved across tab switches)
+  // Editable outputs & tracking (preserved across tab switches)
   const [briefState, setBriefState] = useState<EditableBriefState | null>(null);
   const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
   const [questions, setQuestions] = useState<QuestionItem[]>([]);
   const [askedIds, setAskedIds] = useState<Set<string>>(new Set());
+  const [messageTone, setMessageTone] = useState<MessageTone>('whatsapp');
+  const [reqTracking, setReqTracking] = useState<Map<string, RequirementTracking>>(
+    () => new Map(),
+  );
+  const [addedSuggestedTexts, setAddedSuggestedTexts] = useState<Set<string>>(
+    () => new Set(),
+  );
   const [hasEdits, setHasEdits] = useState(false);
 
   // Reveal animation state
@@ -250,6 +279,8 @@ export default function App() {
       setChecklist(result.checklist);
       setQuestions(result.questions);
       setAskedIds(new Set());
+      setReqTracking(new Map());
+      setAddedSuggestedTexts(new Set());
       setHasEdits(false);
       setSelectedFindingId(null);
       setHoveredFindingId(null);
@@ -269,6 +300,8 @@ export default function App() {
     setChecklist([]);
     setQuestions([]);
     setAskedIds(new Set());
+    setReqTracking(new Map());
+    setAddedSuggestedTexts(new Set());
     setHasEdits(false);
     setSelectedFindingId(null);
     setHoveredFindingId(null);
@@ -399,6 +432,55 @@ export default function App() {
     setHasEdits(true);
   }, []);
 
+  // Requirement DNA handlers
+  const handleChangeReqTracking = useCallback(
+    (cardId: string, next: RequirementTracking) => {
+      setReqTracking((prev) => {
+        const updated = new Map(prev);
+        updated.set(cardId, next);
+        return updated;
+      });
+      setHasEdits(true);
+    },
+    [],
+  );
+
+  const handleAddSuggestedQuestion = useCallback(
+    (decisionText: string, sourceCard: RequirementCard) => {
+      if (addedSuggestedTexts.has(decisionText)) return;
+      const quotePart = sourceCard.quote ? `Regarding "${sourceCard.quote}": ` : '';
+      const q: QuestionItem = {
+        id: `suggested:${sourceCard.reqCode}:${addedSuggestedTexts.size}`,
+        priority: 2,
+        topic: sourceCard.topic,
+        question: `${quotePart}could you confirm ${decisionText.charAt(0).toLowerCase() + decisionText.slice(1)}?`,
+        findingIds: [sourceCard.findingId],
+        quotes: sourceCard.quote ? [sourceCard.quote] : [],
+        reason: 'Suggested common decision prompt (not stated by client).',
+        suggested: true,
+      };
+      setQuestions((prev) => [...prev, q]);
+      setAddedSuggestedTexts((prev) => {
+        const next = new Set(prev);
+        next.add(decisionText);
+        return next;
+      });
+      setHasEdits(true);
+      showToast('Added suggested prompt to Questions');
+    },
+    [addedSuggestedTexts, showToast],
+  );
+
+  const requirementCards = useMemo(
+    () => (analysis ? buildRequirementCards(analysis.findings) : []),
+    [analysis],
+  );
+
+  const readinessReport = useMemo(
+    () => (analysis ? buildReadinessReport(analysis.findings) : null),
+    [analysis],
+  );
+
   const activeBriefState = useMemo(() => {
     if (briefState) return briefState;
     if (analysis) return briefStateFromAnalysis(analysis);
@@ -430,6 +512,12 @@ export default function App() {
         Icon: ClipboardList,
       },
       {
+        id: 'requirements' as const,
+        label: 'Requirements',
+        count: requirementCards.filter((c) => c.label === 'confirmed').length,
+        Icon: Layers,
+      },
+      {
         id: 'brief' as const,
         label: 'Brief',
         count: 5,
@@ -447,8 +535,14 @@ export default function App() {
         count: questions.length,
         Icon: MessageSquareMore,
       },
+      {
+        id: 'confirmation' as const,
+        label: 'Confirm Sheet',
+        count: analysis?.counts.confirmed ?? 0,
+        Icon: ClipboardCheck,
+      },
     ],
-    [analysis, checklist.length, questions.length],
+    [analysis, checklist.length, questions.length, requirementCards],
   );
 
   const handleExportMd = useCallback(() => {
@@ -585,7 +679,7 @@ export default function App() {
             {/* Print-only structured brief header */}
             <div className="print-only space-y-4 border-b border-black pb-4">
               <h1 className="font-display text-2xl font-bold">
-                BriefReady — Project Brief (Draft)
+                BriefReady — Project Brief &amp; Confirmation
               </h1>
               <p className="text-xs">
                 Settled points: {analysis.brief.settledCount} of {analysis.brief.totalPoints} ·
@@ -608,7 +702,7 @@ export default function App() {
                 />
               )}
 
-              <div className="lg:col-span-5 lg:sticky lg:top-20">
+              <div className="lg:col-span-5 lg:sticky lg:top-20 no-print">
                 <OriginalPane
                   input={analysis.input}
                   analyzedLength={analysis.analyzedLength}
@@ -649,7 +743,7 @@ export default function App() {
                         aria-selected={selected}
                         aria-controls={`panel-${tab.id}`}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-t-xl border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-t-xl border-b-2 px-3 py-2.5 text-xs sm:text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                           selected
                             ? 'border-brand bg-desk-surface text-brand'
                             : 'border-transparent text-desk-secondary hover:text-desk-ink'
@@ -667,7 +761,13 @@ export default function App() {
 
                 <div className="p-4 sm:p-6">
                   {activeTab === 'review' && (
-                    <div role="tabpanel" id="panel-review" aria-labelledby="tab-review">
+                    <div
+                      role="tabpanel"
+                      id="panel-review"
+                      aria-labelledby="tab-review"
+                      className="space-y-5"
+                    >
+                      {readinessReport && <ReadinessRadar report={readinessReport} />}
                       <ReviewTable
                         findings={analysis.findings}
                         counts={analysis.counts}
@@ -678,6 +778,23 @@ export default function App() {
                         onSelectFinding={handleSelectFinding}
                         onHoverFinding={setHoveredFindingId}
                         registerRowRef={registerRowRef}
+                      />
+                    </div>
+                  )}
+
+                  {activeTab === 'requirements' && (
+                    <div
+                      role="tabpanel"
+                      id="panel-requirements"
+                      aria-labelledby="tab-requirements"
+                    >
+                      <RequirementCards
+                        cards={requirementCards}
+                        tracking={reqTracking}
+                        addedSuggestedTexts={addedSuggestedTexts}
+                        onChangeTracking={handleChangeReqTracking}
+                        onAddSuggestedQuestion={handleAddSuggestedQuestion}
+                        onJumpToFinding={handleJumpToFinding}
                       />
                     </div>
                   )}
@@ -712,10 +829,30 @@ export default function App() {
                       <QuestionsPanel
                         questions={questions}
                         askedIds={askedIds}
+                        tone={messageTone}
+                        onChangeTone={setMessageTone}
                         onToggleAsked={handleToggleAsked}
                         onEditQuestion={handleEditQuestion}
                         onJumpToFinding={handleJumpToFinding}
                         onCopied={showToast}
+                      />
+                    </div>
+                  )}
+
+                  {activeTab === 'confirmation' && (
+                    <div
+                      role="tabpanel"
+                      id="panel-confirmation"
+                      aria-labelledby="tab-confirmation"
+                    >
+                      <ConfirmationSheet
+                        findings={analysis.findings}
+                        questions={questions}
+                        onCopied={showToast}
+                        onExportMd={(filename, content) => {
+                          downloadFile(filename, content, 'text/markdown;charset=utf-8');
+                          showToast(`Exported ${filename}`);
+                        }}
                       />
                     </div>
                   )}
@@ -791,8 +928,8 @@ export default function App() {
         }
         description={
           pendingAction?.kind === 'clear'
-            ? 'You have edited the brief, checklist, or questions. Clearing will reset everything.'
-            : 'Re-running the analyzer regenerates the brief, checklist, and questions from the original text and replaces manual edits.'
+            ? 'You have edited outputs or tracking notes. Clearing will reset everything.'
+            : 'Re-running the analyzer regenerates the brief, checklist, requirements, and questions from the original text and replaces manual edits.'
         }
         confirmLabel={pendingAction?.kind === 'clear' ? 'Discard & clear' : 'Overwrite & re-run'}
         onCancel={() => setPendingAction(null)}

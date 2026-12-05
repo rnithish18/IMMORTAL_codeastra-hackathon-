@@ -1,0 +1,158 @@
+[
+  {
+    "cue": "online ordering",
+    "label": "Online Ordering",
+    "decisions": [
+      "Payment methods supported (UPI, cards, cash on delivery)",
+      "Delivery radius vs in-store pickup options",
+      "Order confirmation channel (WhatsApp, SMS, email)",
+      "Who updates menu items, prices, and stock daily"
+    ]
+  },
+  {
+    "cue": "food ordering",
+    "label": "Food Ordering",
+    "decisions": [
+      "Payment methods (UPI, card, COD) and tax/packaging fees",
+      "Delivery zones, pickup time slots, and cut-off hours",
+      "Kitchen/admin alert channel when a new order arrives"
+    ]
+  },
+  {
+    "cue": "e-commerce",
+    "label": "E-Commerce Store",
+    "decisions": [
+      "Number of initial products, variants (size/color), and categories",
+      "Payment gateway provider (Razorpay, Stripe, UPI) and refund workflow",
+      "Shipping rates, GST/invoice rules, and order tracking updates"
+    ]
+  },
+  {
+    "cue": "shop",
+    "label": "Storefront",
+    "decisions": [
+      "Whether visitors browse a catalog only or check out online",
+      "Product catalog size and who uploads initial product photos/prices",
+      "Payment and delivery/pickup flow if purchasing is included"
+    ]
+  },
+  {
+    "cue": "store",
+    "label": "Online Store",
+    "decisions": [
+      "Initial product count and category structure",
+      "Payment methods and shipping/delivery rules",
+      "Inventory management and order notification workflow"
+    ]
+  },
+  {
+    "cue": "login",
+    "label": "Authentication / Login",
+    "decisions": [
+      "Sign-in methods (email/password, phone OTP, Google OAuth)",
+      "Self-service sign-up vs admin-invited accounts",
+      "Password reset flow and user role permissions"
+    ]
+  },
+  {
+    "cue": "signup",
+    "label": "User Registration",
+    "decisions": [
+      "Required onboarding fields and verification (email vs phone OTP)",
+      "Whether accounts activate immediately or require approval"
+    ]
+  },
+  {
+    "cue": "booking",
+    "label": "Booking & Scheduling",
+    "decisions": [
+      "Available time slots, buffer times, and blackout dates",
+      "Rescheduling/cancellation rules and reminder notifications",
+      "Whether payment or deposit is collected at booking"
+    ]
+  },
+  {
+    "cue": "payment",
+    "label": "Payments",
+    "decisions": [
+      "Payment gateway provider and merchant account ownership",
+      "Supported methods (UPI, cards, net banking, wallets)",
+      "Receipt/invoice generation and failed-payment handling"
+    ]
+  },
+  {
+    "cue": "upi",
+    "label": "UPI Payments",
+    "decisions": [
+      "Gateway integration vs static QR/deep-link confirmation",
+      "Automated payment verification vs manual screenshot check"
+    ]
+  },
+  {
+    "cue": "contact form",
+    "label": "Contact / Lead Form",
+    "decisions": [
+      "Exact form fields required (name, phone, email, message)",
+      "Where submissions go (email inbox, WhatsApp, Google Sheet, CRM)",
+      "Spam protection and confirmation message after submit"
+    ]
+  },
+  {
+    "cue": "dashboard",
+    "label": "Dashboard",
+    "decisions": [
+      "Key metrics, tables, or actions needed on day one",
+      "Who can access the dashboard (admin only vs multi-role)",
+      "Data export needs (CSV / PDF reports)"
+    ]
+  },
+  {
+    "cue": "admin panel",
+    "label": "Admin Panel",
+    "decisions": [
+      "Which records admins can create, edit, or delete",
+      "Single super-admin vs role-based permissions",
+      "Audit logs or approval queues needed"
+    ]
+  },
+  {
+    "cue": "search",
+    "label": "Search & Filtering",
+    "decisions": [
+      "Which fields are searchable (title, tags, category, price)",
+      "Filter controls needed (category, price range, availability)"
+    ]
+  },
+  {
+    "cue": "notifications",
+    "label": "Notifications",
+    "decisions": [
+      "Channels needed (push, email, SMS, WhatsApp)",
+      "Trigger events and whether users can opt out"
+    ]
+  },
+  {
+    "cue": "whatsapp",
+    "label": "WhatsApp Integration",
+    "decisions": [
+      "Simple click-to-chat button vs automated WhatsApp Business API alerts",
+      "Who owns the WhatsApp Business number and message templates"
+    ]
+  },
+  {
+    "cue": "multi-language",
+    "label": "Multi-language Support",
+    "decisions": [
+      "Exact languages required at launch",
+      "Who supplies translated copy for each language"
+    ]
+  },
+  {
+    "cue": "blog",
+    "label": "Blog / Articles",
+    "decisions": [
+      "Whether client edits posts directly in a CMS",
+      "Categories, tags, and author attribution requirements"
+    ]
+  }
+]

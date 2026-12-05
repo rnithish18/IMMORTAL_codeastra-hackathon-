@@ -90,6 +90,49 @@ export interface QuestionItem {
   findingIds: string[];
   quotes: string[];
   reason: string;
+  suggested?: boolean;
+}
+
+export type MessageTone = 'whatsapp' | 'email' | 'formal';
+
+export interface RequirementCard {
+  id: string;
+  reqCode: string;
+  title: string;
+  label: Label;
+  category: Category;
+  topic: string;
+  quote?: string;
+  start?: number;
+  end?: number;
+  reason: string;
+  findingId: string;
+  suggestedDecisions: string[];
+}
+
+export interface ReadinessTopicBreakdown {
+  topic: string;
+  status: 'settled' | 'partly' | 'open';
+  evidenceQuotes: string[];
+  reason: string;
+}
+
+export interface ReadinessArea {
+  id: string;
+  label: string;
+  settledCount: number;
+  partlyCount: number;
+  totalTopics: number;
+  scoreRatio: number;
+  summaryText: string;
+  topics: ReadinessTopicBreakdown[];
+}
+
+export interface ReadinessReport {
+  areas: ReadinessArea[];
+  settledTopics: number;
+  partlyTopics: number;
+  totalTopics: number;
 }
 
 export interface AnalysisCounts {

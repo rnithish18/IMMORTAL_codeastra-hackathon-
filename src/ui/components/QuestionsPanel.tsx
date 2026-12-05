@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Check, ChevronDown, ChevronUp, MessageSquare, Quote } from 'lucide-react';
-import { formatQuestionsAsMessage } from '../../engine/questions';
-import type { QuestionItem } from '../../engine/types';
+import { Check, ChevronDown, ChevronUp, Lightbulb, MessageSquare, Quote } from 'lucide-react';
+import { formatQuestionsWithTone } from '../../engine/questions';
+import type { MessageTone, QuestionItem } from '../../engine/types';
 import { CopyButton } from './CopyButton';
 
 interface QuestionsPanelProps {
   questions: readonly QuestionItem[];
   askedIds: ReadonlySet<string>;
+  tone: MessageTone;
+  onChangeTone: (tone: MessageTone) => void;
   onToggleAsked: (id: string) => void;
   onEditQuestion: (id: string, nextText: string) => void;
   onJumpToFinding: (findingId: string) => void;
@@ -24,6 +26,8 @@ const VISIBLE_CAP = 8;
 export function QuestionsPanel({
   questions,
   askedIds,
+  tone,
+  onChangeTone,
   onToggleAsked,
   onEditQuestion,
   onJumpToFinding,
@@ -34,8 +38,9 @@ export function QuestionsPanel({
   const visibleQuestions = showAll ? questions : questions.slice(0, VISIBLE_CAP);
   const hasMore = questions.length > VISIBLE_CAP;
   const unaskedQuestions = questions.filter((q) => !askedIds.has(q.id));
-  const messagePreview = formatQuestionsAsMessage(
+  const messagePreview = formatQuestionsWithTone(
     unaskedQuestions.length > 0 ? unaskedQuestions : questions,
+    tone,
   );
 
   return (
@@ -92,6 +97,12 @@ export function QuestionsPanel({
                       <span className="text-xs font-semibold text-desk-secondary capitalize">
                         {q.topic}
                       </span>
+                      {q.suggested && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-unclear-border bg-unclear-bg px-2 py-0.5 text-[11px] font-medium text-unclear-text">
+                          <Lightbulb className="h-3 w-3" aria-hidden="true" />
+                          Suggested
+                        </span>
+                      )}
                       {isAsked && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-confirmed-bg px-2 py-0.5 text-[11px] font-medium text-confirmed-text">
                           <Check className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
@@ -181,18 +192,43 @@ export function QuestionsPanel({
             </button>
           )}
 
-          {/* Sticky chat-bubble preview footer */}
+          {/* Sticky chat-bubble preview footer with tone switcher */}
           <div className="no-print sticky bottom-2 z-10 rounded-2xl border border-desk-border bg-desk-surface/95 p-4 desk-shadow backdrop-blur-md">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-desk-ink">
-                <MessageSquare className="h-3.5 w-3.5 text-brand" strokeWidth={1.75} aria-hidden="true" />
-                Ready-to-send client message preview
-                {askedIds.size > 0 && unaskedQuestions.length > 0 && (
-                  <span className="font-normal text-desk-tertiary">
-                    (unasked only)
-                  </span>
-                )}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-desk-ink">
+                  <MessageSquare className="h-3.5 w-3.5 text-brand" strokeWidth={1.75} aria-hidden="true" />
+                  Message preview
+                </span>
+                <div
+                  role="group"
+                  aria-label="Message tone"
+                  className="inline-flex rounded-lg border border-desk-border bg-desk-paper p-0.5"
+                >
+                  {(
+                    [
+                      { id: 'whatsapp', label: 'WhatsApp' },
+                      { id: 'email', label: 'Email' },
+                      { id: 'formal', label: 'Formal' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={tone === opt.id}
+                      onClick={() => onChangeTone(opt.id)}
+                      className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                        tone === opt.id
+                          ? 'bg-brand text-white'
+                          : 'text-desk-secondary hover:text-desk-ink'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <CopyButton
                 text={messagePreview}
                 label="Copy as message"

@@ -1,6 +1,6 @@
 import decisionsLexicon from './lexicons/decisions.json';
 import vagueLexicon from './lexicons/vague.json';
-import type { Finding, QuestionItem } from './types';
+import type { Finding, MessageTone, QuestionItem } from './types';
 
 interface DecisionEntry {
   id: string;
@@ -196,18 +196,63 @@ export function buildQuestions(findings: readonly Finding[]): QuestionItem[] {
   return questions.sort((a, b) => a.priority - b.priority);
 }
 
-export function formatQuestionsAsMessage(questions: readonly QuestionItem[]): string {
+export function formatQuestionsWithTone(
+  questions: readonly QuestionItem[],
+  tone: MessageTone = 'whatsapp',
+): string {
   if (questions.length === 0) {
-    return 'Thanks for sending this over — everything in your request looks clear and confirmed!';
+    if (tone === 'formal') {
+      return 'Dear [Client name],\n\nThank you for sharing your project brief. All core scope items appear clearly defined and ready to proceed.\n\nSincerely,\n[Your name]';
+    }
+    return 'Hi [Client name], thanks for sending this over — everything in your request looks clear and confirmed! — [Your name]';
   }
 
-  const lines = [
-    'Hi! Thanks for sharing your project details. Before I lock in the plan and timeline, could you help clarify these quick points?',
-    '',
-    ...questions.map((q, idx) => `${idx + 1}. ${q.question}`),
-    '',
-    'Once these are confirmed, I can share the finalized scope and schedule right away.',
-  ];
+  const numbered = questions.map((q, idx) => `${idx + 1}. ${q.question}`);
 
-  return lines.join('\n');
+  if (tone === 'whatsapp') {
+    return [
+      'Hi [Client name]! Thanks for sharing the details.',
+      'Before I lock the scope and timeline, could you clarify these quick points?',
+      '',
+      ...numbered,
+      '',
+      'Reply whenever convenient and I will send the updated plan. — [Your name]',
+    ].join('\n');
+  }
+
+  if (tone === 'email') {
+    return [
+      'Subject: Quick clarifying questions before finalizing your project brief',
+      '',
+      'Hi [Client name],',
+      '',
+      'Thank you for sending over your requirements. To avoid guessing and make sure our quote matches what you have in mind, could you please confirm the following points?',
+      '',
+      ...numbered,
+      '',
+      'Once you share these details, I will send across the confirmed brief and delivery schedule.',
+      '',
+      'Best regards,',
+      '[Your name]',
+    ].join('\n');
+  }
+
+  return [
+    'Subject: Project Scope & Requirements Clarification Request',
+    '',
+    'Dear [Client name],',
+    '',
+    'Thank you for providing your project request. Prior to finalizing the formal scope of work, schedule, and commercial estimate, please confirm the unresolved items listed below:',
+    '',
+    ...numbered,
+    '',
+    'Nothing beyond your explicitly stated items has been assumed in our draft brief. Please let us know your confirmation on each point above.',
+    '',
+    'Sincerely,',
+    '[Your name]',
+  ].join('\n');
+}
+
+export function formatQuestionsAsMessage(questions: readonly QuestionItem[]): string {
+  return formatQuestionsWithTone(questions, 'whatsapp');
 }

@@ -26,7 +26,9 @@ interface CommandPaletteProps {
   onToggleTheme: () => void;
   onToggleSkipAnimation: () => void;
   onLoadSample: (text: string, title: string) => void;
-  onSwitchTab: (tab: 'review' | 'brief' | 'checklist' | 'questions') => void;
+  onSwitchTab: (
+    tab: 'review' | 'requirements' | 'brief' | 'checklist' | 'questions' | 'confirmation',
+  ) => void;
   onRerun: () => void;
   onCopyAll: () => void;
   onExportMd: () => void;
@@ -110,6 +112,13 @@ export function CommandPalette({
                   Switch to Review tab
                 </Command.Item>
                 <Command.Item
+                  onSelect={() => runAndClose(() => onSwitchTab('requirements'))}
+                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-desk-ink aria-selected:bg-brand-soft aria-selected:text-brand"
+                >
+                  <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Switch to Requirements tab
+                </Command.Item>
+                <Command.Item
                   onSelect={() => runAndClose(() => onSwitchTab('brief'))}
                   className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-desk-ink aria-selected:bg-brand-soft aria-selected:text-brand"
                 >
@@ -129,6 +138,13 @@ export function CommandPalette({
                 >
                   <MessageSquareMore className="h-3.5 w-3.5" aria-hidden="true" />
                   Switch to Questions tab
+                </Command.Item>
+                <Command.Item
+                  onSelect={() => runAndClose(() => onSwitchTab('confirmation'))}
+                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-desk-ink aria-selected:bg-brand-soft aria-selected:text-brand"
+                >
+                  <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Switch to Confirmation Sheet tab
                 </Command.Item>
                 <Command.Item
                   onSelect={() => runAndClose(onRerun)}
