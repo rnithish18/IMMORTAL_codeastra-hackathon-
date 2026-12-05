@@ -22,10 +22,10 @@ const URGENCY_RE = /\b(?:as soon as possible|as early as possible|at the earlies
 export function detectDates(
   norm: NormalizedInput,
   segments: CleanSegment[],
-  approxSpans: readonly SpanLike[],
+  approxRawSpans: readonly SpanLike[],
 ): Finding[] {
   const findings: Finding[] = [];
-  const covered: SpanLike[] = [...approxSpans];
+  const coveredRaw: SpanLike[] = [...approxRawSpans];
 
   const confirmedPatterns = [
     ISO_DATE_RE,
@@ -43,7 +43,6 @@ export function detectDates(
         if (re === SLASH_DATE_RE && m[0] === '24/7') continue;
         const cleanStart = seg.cleanStart + m.index;
         const cleanEnd = cleanStart + m[0].length;
-        if (overlapsAny(cleanStart, cleanEnd, covered)) continue;
 
         const isAbsolute =
           re === ISO_DATE_RE || re === SLASH_DATE_RE || re === DAY_MONTH_RE || re === MONTH_DAY_RE;
@@ -57,9 +56,10 @@ export function detectDates(
             : 'Explicit bounded timeframe stated verbatim.',
           detectorId: 'dates:confirmed',
         });
-        if (f) {
+        if (f && f.start !== undefined && f.end !== undefined) {
+          if (overlapsAny(f.start, f.end, coveredRaw)) continue;
           findings.push(f);
-          covered.push({ start: cleanStart, end: cleanEnd });
+          coveredRaw.push({ start: f.start, end: f.end });
         }
       }
     }
@@ -69,7 +69,6 @@ export function detectDates(
     while ((um = URGENCY_RE.exec(seg.cleanText)) !== null) {
       const cleanStart = seg.cleanStart + um.index;
       const cleanEnd = cleanStart + um[0].length;
-      if (overlapsAny(cleanStart, cleanEnd, covered)) continue;
 
       const f = createFindingFromClean(norm, cleanStart, cleanEnd, {
         label: 'unclear',
@@ -79,9 +78,10 @@ export function detectDates(
         detectorId: 'dates:urgency',
         priority: 1,
       });
-      if (f) {
+      if (f && f.start !== undefined && f.end !== undefined) {
+        if (overlapsAny(f.start, f.end, coveredRaw)) continue;
         findings.push(f);
-        covered.push({ start: cleanStart, end: cleanEnd });
+        coveredRaw.push({ start: f.start, end: f.end });
       }
     }
   }

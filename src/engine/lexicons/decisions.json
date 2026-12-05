@@ -1,0 +1,114 @@
+[
+  {
+    "id": "decision:pages",
+    "topic": "pages",
+    "title": "Scope: number of pages or screens",
+    "priority": 1,
+    "reason": "No page count, screen count, or list of sections/pages was specified.",
+    "question": "How many pages or screens do you need, and what are their names (for example: Home, Menu, About, Contact)?"
+  },
+  {
+    "id": "decision:features",
+    "topic": "features",
+    "title": "Core features / user actions",
+    "priority": 1,
+    "reason": "No specific user actions, workflows, or functional features were stated.",
+    "question": "What are the must-have features or actions a user needs to complete on day one?"
+  },
+  {
+    "id": "decision:content-owner",
+    "topic": "content owner",
+    "title": "Content owner (text, images, logo)",
+    "priority": 1,
+    "reason": "It is not stated who will provide the text copy, photos/images, or logo.",
+    "question": "Who will provide the written text, photos/images, and logo before build starts?"
+  },
+  {
+    "id": "decision:deadline",
+    "topic": "deadline",
+    "title": "Deadline / delivery date",
+    "priority": 1,
+    "reason": "No firm calendar date or bounded delivery timeframe was confirmed.",
+    "question": "What target launch date or delivery deadline do you need this by?"
+  },
+  {
+    "id": "decision:budget",
+    "topic": "budget",
+    "title": "Budget",
+    "priority": 1,
+    "reason": "No confirmed budget figure with an explicit currency was stated.",
+    "question": "What is your confirmed budget range (including currency) for this scope?"
+  },
+  {
+    "id": "decision:done",
+    "topic": "done criteria",
+    "title": "Definition of done / acceptance criteria",
+    "priority": 1,
+    "reason": "No launch criteria or conditions for final sign-off were defined.",
+    "question": "What needs to work or be verified for you to consider the project ready to launch?"
+  },
+  {
+    "id": "decision:revisions",
+    "topic": "revisions",
+    "title": "Number of revisions included",
+    "priority": 2,
+    "reason": "No limit or expectation for design/content revision rounds was stated.",
+    "question": "How many rounds of revisions should we plan for after the initial draft?"
+  },
+  {
+    "id": "decision:hosting",
+    "topic": "hosting",
+    "title": "Hosting and domain",
+    "priority": 2,
+    "reason": "No domain registrar, hosting provider, or deployment ownership was mentioned.",
+    "question": "Do you already own a domain and hosting, or should we include setup in the scope?"
+  },
+  {
+    "id": "decision:approver",
+    "topic": "approver",
+    "title": "Who approves / decision-maker",
+    "priority": 2,
+    "reason": "It is unclear who has final sign-off on designs and launch.",
+    "question": "Who will review drafts and give final approval during the build?"
+  },
+  {
+    "id": "decision:audience",
+    "topic": "target audience",
+    "title": "Target audience / users",
+    "priority": 2,
+    "reason": "The intended end users or target audience are not explicitly described.",
+    "question": "Who are the primary users or customers for this, and what device will most of them use?"
+  },
+  {
+    "id": "decision:platform",
+    "topic": "platform",
+    "title": "Platform / tech preferences",
+    "priority": 2,
+    "reason": "No required platform, CMS, framework, or device priority was stated.",
+    "question": "Do you have a preferred platform or tech stack (e.g., WordPress, Shopify, custom web app, iOS/Android)?"
+  },
+  {
+    "id": "decision:references",
+    "topic": "design references",
+    "title": "Design references / brand assets",
+    "priority": 3,
+    "reason": "No example websites, Figma links, logo, or brand color palette were referenced.",
+    "question": "Could you share 2–3 reference sites you like along with any existing logo or brand colors?"
+  },
+  {
+    "id": "decision:support",
+    "topic": "support",
+    "title": "Post-launch support / maintenance",
+    "priority": 3,
+    "reason": "No post-launch updates, support window, or ongoing maintenance expectation was mentioned.",
+    "question": "Will you need ongoing updates or maintenance support after launch?"
+  },
+  {
+    "id": "decision:payment",
+    "topic": "payment terms",
+    "title": "Payment terms / milestones",
+    "priority": 3,
+    "reason": "No deposit, milestone schedule, or invoicing terms were stated.",
+    "question": "Do you have a preferred payment schedule or invoicing process (for example, 50% advance, 50% on launch)?"
+  }
+]

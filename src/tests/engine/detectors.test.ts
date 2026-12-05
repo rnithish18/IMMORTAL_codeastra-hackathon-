@@ -80,7 +80,10 @@ describe('rule detectors', () => {
     const { normalized } = normalizeInput(raw);
     const segments = splitSegments(normalized);
     const approx = detectApproximations(normalized, segments);
-    const constraints = detectConstraints(normalized, segments, approx.spans);
+    const approxRawSpans = approx.findings
+      .filter((f): f is typeof f & { start: number; end: number } => f.start !== undefined && f.end !== undefined)
+      .map((f) => ({ start: f.start, end: f.end }));
+    const constraints = detectConstraints(normalized, segments, approxRawSpans);
     const all = [...approx.findings, ...constraints];
     assertOffsetInvariant(raw, all);
 

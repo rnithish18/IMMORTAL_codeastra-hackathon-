@@ -25,10 +25,19 @@ const WORD_OR_NUM_SKIP = /\b(?:this|that|only|extra|more|new)\b/i;
 export function detectConstraints(
   norm: NormalizedInput,
   segments: CleanSegment[],
-  approxSpans: readonly SpanLike[],
+  approxRawSpans: readonly SpanLike[],
 ): Finding[] {
   const findings: Finding[] = [];
-  const covered: SpanLike[] = [...approxSpans];
+  const coveredRaw: SpanLike[] = [...approxRawSpans];
+
+  const tryPush = (f: Finding | null): void => {
+    if (f && f.start !== undefined && f.end !== undefined) {
+      if (!overlapsAny(f.start, f.end, coveredRaw)) {
+        findings.push(f);
+        coveredRaw.push({ start: f.start, end: f.end });
+      }
+    }
+  };
 
   for (const seg of segments) {
     // 1a. Explicit currency budgets -> Confirmed
@@ -38,19 +47,15 @@ export function detectConstraints(
       while ((m = re.exec(seg.cleanText)) !== null) {
         const cleanStart = seg.cleanStart + m.index;
         const cleanEnd = cleanStart + m[0].length;
-        if (overlapsAny(cleanStart, cleanEnd, covered)) continue;
-
-        const f = createFindingFromClean(norm, cleanStart, cleanEnd, {
-          label: 'confirmed',
-          category: 'constraint',
-          topic: 'budget',
-          reason: 'Explicit budget with stated currency.',
-          detectorId: 'constraints:budget',
-        });
-        if (f) {
-          findings.push(f);
-          covered.push({ start: cleanStart, end: cleanEnd });
-        }
+        tryPush(
+          createFindingFromClean(norm, cleanStart, cleanEnd, {
+            label: 'confirmed',
+            category: 'constraint',
+            topic: 'budget',
+            reason: 'Explicit budget with stated currency.',
+            detectorId: 'constraints:budget',
+          }),
+        );
       }
     }
 
@@ -62,20 +67,16 @@ export function detectConstraints(
       const offsetInMatch = ubm[0].indexOf(amount);
       const cleanStart = seg.cleanStart + ubm.index + (offsetInMatch >= 0 ? offsetInMatch : 0);
       const cleanEnd = cleanStart + amount.length;
-      if (overlapsAny(cleanStart, cleanEnd, covered)) continue;
-
-      const f = createFindingFromClean(norm, cleanStart, cleanEnd, {
-        label: 'unclear',
-        category: 'constraint',
-        topic: 'budget',
-        reason: 'Budget amount stated without an explicit currency (e.g. INR vs USD).',
-        detectorId: 'constraints:budget-currency',
-        priority: 1,
-      });
-      if (f) {
-        findings.push(f);
-        covered.push({ start: cleanStart, end: cleanEnd });
-      }
+      tryPush(
+        createFindingFromClean(norm, cleanStart, cleanEnd, {
+          label: 'unclear',
+          category: 'constraint',
+          topic: 'budget',
+          reason: 'Budget amount stated without an explicit currency (e.g. INR vs USD).',
+          detectorId: 'constraints:budget-currency',
+          priority: 1,
+        }),
+      );
     }
 
     LAKH_OR_K_STANDALONE_RE.lastIndex = 0;
@@ -83,20 +84,16 @@ export function detectConstraints(
     while ((lk = LAKH_OR_K_STANDALONE_RE.exec(seg.cleanText)) !== null) {
       const cleanStart = seg.cleanStart + lk.index;
       const cleanEnd = cleanStart + lk[0].length;
-      if (overlapsAny(cleanStart, cleanEnd, covered)) continue;
-
-      const f = createFindingFromClean(norm, cleanStart, cleanEnd, {
-        label: 'unclear',
-        category: 'constraint',
-        topic: 'budget',
-        reason: 'Amount stated without an explicit currency or firm budget confirmation.',
-        detectorId: 'constraints:budget-currency',
-        priority: 1,
-      });
-      if (f) {
-        findings.push(f);
-        covered.push({ start: cleanStart, end: cleanEnd });
-      }
+      tryPush(
+        createFindingFromClean(norm, cleanStart, cleanEnd, {
+          label: 'unclear',
+          category: 'constraint',
+          topic: 'budget',
+          reason: 'Amount stated without an explicit currency or firm budget confirmation.',
+          detectorId: 'constraints:budget-currency',
+          priority: 1,
+        }),
+      );
     }
 
     // 2. Tech / platform constraints -> Confirmed
@@ -105,19 +102,15 @@ export function detectConstraints(
     while ((pm = PLATFORM_RE.exec(seg.cleanText)) !== null) {
       const cleanStart = seg.cleanStart + pm.index;
       const cleanEnd = cleanStart + pm[0].length;
-      if (overlapsAny(cleanStart, cleanEnd, covered)) continue;
-
-      const f = createFindingFromClean(norm, cleanStart, cleanEnd, {
-        label: 'confirmed',
-        category: 'constraint',
-        topic: 'platform',
-        reason: `Explicit platform or technology preference ("${pm[1] ?? pm[0]}").`,
-        detectorId: 'constraints:platform',
-      });
-      if (f) {
-        findings.push(f);
-        covered.push({ start: cleanStart, end: cleanEnd });
-      }
+      tryPush(
+        createFindingFromClean(norm, cleanStart, cleanEnd, {
+          label: 'confirmed',
+          category: 'constraint',
+          topic: 'platform',
+          reason: `Explicit platform or technology preference ("${pm[1] ?? pm[0]}").`,
+          detectorId: 'constraints:platform',
+        }),
+      );
     }
 
     // 3. Explicit quantities -> Confirmed
@@ -128,7 +121,6 @@ export function detectConstraints(
         if (WORD_OR_NUM_SKIP.test(qm[0])) continue;
         const cleanStart = seg.cleanStart + qm.index;
         const cleanEnd = cleanStart + qm[0].length;
-        if (overlapsAny(cleanStart, cleanEnd, covered)) continue;
 
         const lower = qm[0].toLowerCase();
         let topic = 'quantity';
@@ -136,17 +128,15 @@ export function detectConstraints(
         else if (/language/.test(lower)) topic = 'languages';
         else if (/(?:revision|round)/.test(lower)) topic = 'revisions';
 
-        const f = createFindingFromClean(norm, cleanStart, cleanEnd, {
-          label: 'confirmed',
-          category: 'constraint',
-          topic,
-          reason: `Explicit quantity constraint ("${qm[0]}").`,
-          detectorId: 'constraints:quantity',
-        });
-        if (f) {
-          findings.push(f);
-          covered.push({ start: cleanStart, end: cleanEnd });
-        }
+        tryPush(
+          createFindingFromClean(norm, cleanStart, cleanEnd, {
+            label: 'confirmed',
+            category: 'constraint',
+            topic,
+            reason: `Explicit quantity constraint ("${qm[0]}").`,
+            detectorId: 'constraints:quantity',
+          }),
+        );
       }
     }
 
@@ -156,19 +146,15 @@ export function detectConstraints(
     while ((em = EXCLUSION_RE.exec(seg.cleanText)) !== null) {
       const cleanStart = seg.cleanStart + em.index;
       const cleanEnd = cleanStart + em[0].length;
-      if (overlapsAny(cleanStart, cleanEnd, covered)) continue;
-
-      const f = createFindingFromClean(norm, cleanStart, cleanEnd, {
-        label: 'confirmed',
-        category: 'constraint',
-        topic: 'exclusions',
-        reason: `Explicit exclusion stated ("${em[0]}").`,
-        detectorId: 'constraints:exclusion',
-      });
-      if (f) {
-        findings.push(f);
-        covered.push({ start: cleanStart, end: cleanEnd });
-      }
+      tryPush(
+        createFindingFromClean(norm, cleanStart, cleanEnd, {
+          label: 'confirmed',
+          category: 'constraint',
+          topic: 'exclusions',
+          reason: `Explicit exclusion stated ("${em[0]}").`,
+          detectorId: 'constraints:exclusion',
+        }),
+      );
     }
   }
 

@@ -18,6 +18,7 @@ const CUE_CLAUSE_RE = new RegExp(
 );
 
 const NOUN_RE = new RegExp(`\\b(${NOUN_ALT})\\b`, 'gi');
+const HAS_NOUN_RE = new RegExp(`\\b(?:${NOUN_ALT})\\b`, 'i');
 
 // Action-oriented clauses after "option to / ability to / users can / I want users to"
 const ACTION_CUE_RE = /\b(option to|ability to|i want users to|i want customers to|users should be able to|users can|customers can|visitors can|allow users to|must allow)\b/i;
@@ -25,10 +26,10 @@ const ACTION_CUE_RE = /\b(option to|ability to|i want users to|i want customers 
 export function detectFeatures(
   norm: NormalizedInput,
   segments: CleanSegment[],
-  deliverableSpans: readonly SpanLike[],
+  deliverableRawSpans: readonly SpanLike[],
 ): Finding[] {
   const findings: Finding[] = [];
-  const covered: SpanLike[] = [];
+  const coveredRaw: SpanLike[] = [];
 
   for (const seg of segments) {
     // 1) Look for explicit cue + clause containing either an action verb or a feature noun
@@ -48,7 +49,7 @@ export function detectFeatures(
         continue;
       }
 
-      const hasFeatureNoun = new RegExp(`\\b(?:${NOUN_ALT})\\b`, 'i').test(bodyText);
+      const hasFeatureNoun = HAS_NOUN_RE.test(bodyText);
       const isActionCue = ACTION_CUE_RE.test(cueText);
 
       // Avoid false positives on generic "with a modern look" or "with ₹15k budget"
@@ -58,17 +59,14 @@ export function detectFeatures(
 
       // If the cue is "with" or "include" followed by a comma-separated list of feature nouns,
       // extract individual feature nouns cleanly below; otherwise quote the clause!
-      const nounMatches = [...bodyText.matchAll(new RegExp(`\\b(${NOUN_ALT})\\b`, 'gi'))];
+      NOUN_RE.lastIndex = 0;
+      const nounMatches = [...bodyText.matchAll(NOUN_RE)];
       if (/^(?:with|include|includes|including)$/i.test(cueText) && nounMatches.length > 1) {
         continue;
       }
 
       // If negated right before the noun inside the body (e.g. "with no login"), skip so exclusions handle it
       if (/\b(?:no|without|zero)\s+$/i.test(bodyText.slice(0, nounMatches[0]?.index ?? 0))) {
-        continue;
-      }
-
-      if (overlapsAny(cleanStart, cleanEnd, covered) || overlapsAny(cleanStart, cleanEnd, deliverableSpans)) {
         continue;
       }
 
@@ -79,9 +77,12 @@ export function detectFeatures(
         reason: 'Explicit feature or capability requested.',
         detectorId: 'features',
       });
-      if (finding) {
+      if (finding && finding.start !== undefined && finding.end !== undefined) {
+        if (overlapsAny(finding.start, finding.end, coveredRaw) || overlapsAny(finding.start, finding.end, deliverableRawSpans)) {
+          continue;
+        }
         findings.push(finding);
-        covered.push({ start: cleanStart, end: cleanEnd });
+        coveredRaw.push({ start: finding.start, end: finding.end });
       }
     }
 
@@ -91,10 +92,6 @@ export function detectFeatures(
     while ((nounMatch = NOUN_RE.exec(seg.cleanText)) !== null) {
       const nStart = seg.cleanStart + nounMatch.index;
       const nEnd = nStart + nounMatch[0].length;
-
-      if (overlapsAny(nStart, nEnd, covered) || overlapsAny(nStart, nEnd, deliverableSpans)) {
-        continue;
-      }
 
       const pre = seg.cleanText.slice(Math.max(0, nounMatch.index - 24), nounMatch.index);
       if (NEGATION_RE.test(pre)) {
@@ -118,9 +115,12 @@ export function detectFeatures(
         reason: `Explicit feature requested ("${nounMatch[0].toLowerCase()}").`,
         detectorId: 'features',
       });
-      if (finding) {
+      if (finding && finding.start !== undefined && finding.end !== undefined) {
+        if (overlapsAny(finding.start, finding.end, coveredRaw) || overlapsAny(finding.start, finding.end, deliverableRawSpans)) {
+          continue;
+        }
         findings.push(finding);
-        covered.push({ start: nStart, end: nEnd });
+        coveredRaw.push({ start: finding.start, end: finding.end });
       }
     }
   }

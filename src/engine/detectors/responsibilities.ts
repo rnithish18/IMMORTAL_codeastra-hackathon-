@@ -2,10 +2,22 @@ import type { CleanSegment } from '../sentences';
 import type { Finding, NormalizedInput } from '../types';
 import { createFindingFromClean, overlapsAny, type SpanLike } from './shared';
 
+const CLAUSE_BODY =
+  '(?:[^.!?\n;]|,(?!\\s*(?:i|we|you|client|the client|they|it|budget|deadline|target|please|also|must|should)\\b))*';
+
 const DECLARATIVE_PATTERNS = [
-  /\b(?:i|we|my team|our team|the client|client)\s+(?:will|'ll|am going to|are going to|can|shall)\s+(?:send|provide|share|give|supply|upload|write|prepare|handle|manage|take care of|arrange|buy|purchase|host|deploy|approve|review|pay)\b[^.!?\n,;]*/gi,
-  /\b(?:client|i|we)\s+(?:provides?|sends?|shares?|handles?|manages?|owns?|writes?|approves?)\s+[^.!?\n,;]*/gi,
-  /\b(?:you|your team|developer|designer|agency|freelancer)\s+(?:will|need to|have to|must|should)\s+(?:send|provide|share|write|create|handle|manage|host|deploy|set up|setup|design|build|include|take care of)\b[^.!?\n,;]*/gi,
+  new RegExp(
+    `\\b(?:i|we|my team|our team|the client|client)\\s+(?:will|'ll|am going to|are going to|can|shall)\\s+(?:send|provide|share|give|supply|upload|write|prepare|handle|manage|take care of|arrange|buy|purchase|host|deploy|approve|review|pay)\\b${CLAUSE_BODY}`,
+    'gi',
+  ),
+  new RegExp(
+    `\\b(?:client|i|we)\\s+(?:provides?|sends?|shares?|handles?|manages?|owns?|writes?|approves?)\\s+${CLAUSE_BODY}`,
+    'gi',
+  ),
+  new RegExp(
+    `\\b(?:you|your team|developer|designer|agency|freelancer)\\s+(?:will|need to|have to|must|should)\\s+(?:send|provide|share|write|create|handle|manage|host|deploy|set up|setup|design|build|include|take care of)\\b${CLAUSE_BODY}`,
+    'gi',
+  ),
 ];
 
 const QUESTION_PATTERNS = [
