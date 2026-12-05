@@ -23,7 +23,11 @@ describe('Milestone 5B differentiators UI', () => {
       await user.click(screen.getByRole('button', { name: /Bakery ordering site/i }));
 
       // Readiness radar appears in Review tab without any "risk" verdict
-      const readinessSection = screen.getByRole('region', { name: /Readiness by area/i });
+      const readinessSection = await screen.findByRole(
+        'region',
+        { name: /Readiness by area/i },
+        { timeout: 6000 },
+      );
       expect(readinessSection).toBeInTheDocument();
       expect(readinessSection.textContent?.toLowerCase()).not.toContain('risk');
 

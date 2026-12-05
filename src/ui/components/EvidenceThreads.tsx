@@ -2,11 +2,11 @@ import { useEffect, useState, type RefObject } from 'react';
 import type { Finding } from '../../engine/types';
 
 interface EvidenceThreadsProps {
-  containerRef: RefObject<HTMLDivElement | null>;
+  containerRef: RefObject<HTMLDivElement>;
   activeFinding: Finding | null;
   markRefs: RefObject<Map<string, HTMLElement>>;
   rowRefs: RefObject<Map<string, HTMLElement>>;
-  gapRef: RefObject<HTMLElement | null>;
+  gapRef: RefObject<HTMLElement>;
 }
 
 interface LineGeometry {

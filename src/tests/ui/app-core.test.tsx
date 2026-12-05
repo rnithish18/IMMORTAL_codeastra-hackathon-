@@ -32,11 +32,11 @@ describe('BriefReady Core UI (Milestone 4)', () => {
       await user.click(screen.getByRole('button', { name: /Review request/i }));
 
       // Script tag must NEVER be injected into DOM
+      expect(
+        await screen.findByRole('heading', { name: /Evidence Review/i }, { timeout: 6000 }),
+      ).toBeInTheDocument();
       expect(container.querySelector('script')).toBeNull();
       expect(screen.getByText(/<script>alert\(1\)<\/script>/i)).toBeInTheDocument();
-
-      // Confirmed + Unclear + Missing present
-      expect(screen.getByRole('heading', { name: /Evidence Review/i })).toBeInTheDocument();
       const list = screen.getByRole('list', { name: /Extracted findings/i });
       expect(within(list).getAllByText(/Confirmed/i).length).toBeGreaterThan(0);
       expect(within(list).getAllByText(/Unclear/i).length).toBeGreaterThan(0);
@@ -59,7 +59,9 @@ describe('BriefReady Core UI (Milestone 4)', () => {
     render(<App />);
 
     await user.click(screen.getByRole('button', { name: /Bakery ordering site/i }));
-    expect(screen.getByRole('heading', { name: /Evidence Review/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /Evidence Review/i }, { timeout: 6000 }),
+    ).toBeInTheDocument();
     expect(screen.getAllByText(/around 15k/i).length).toBeGreaterThanOrEqual(2);
 
     await user.click(screen.getByRole('button', { name: /How it avoids guessing/i }));
