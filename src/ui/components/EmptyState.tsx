@@ -4,28 +4,28 @@ import { AlertTriangle, CheckCircle2, CircleDashed } from 'lucide-react';
 const DEMO_STEPS = [
   {
     step: 0,
-    caption: 'Client message pasted',
+    caption: '1 · Client message pasted',
     confirmedActive: false,
     unclearActive: false,
     missingActive: false,
   },
   {
     step: 1,
-    caption: 'Explicit deliverable locked with exact quote',
+    caption: '2 · Deliverable locked to quote',
     confirmedActive: true,
     unclearActive: false,
     missingActive: false,
   },
   {
     step: 2,
-    caption: 'Vague & urgent words flagged for follow-up',
+    caption: '3 · Vague words flagged',
     confirmedActive: true,
     unclearActive: true,
     missingActive: false,
   },
   {
     step: 3,
-    caption: 'Missing decisions surfaced as dashed gaps',
+    caption: '4 · Missing gaps surfaced',
     confirmedActive: true,
     unclearActive: true,
     missingActive: true,
@@ -36,19 +36,18 @@ export function EmptyState() {
   const [stepIdx, setStepIdx] = useState(3);
 
   useEffect(() => {
+    const hasMatchMedia =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function';
     const prefersReduced =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
+      hasMatchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!hasMatchMedia || prefersReduced) {
       setStepIdx(3);
       return;
     }
 
-    setStepIdx(0);
     const id = window.setInterval(() => {
       setStepIdx((prev) => (prev + 1) % DEMO_STEPS.length);
-    }, 1700);
+    }, 2200);
     return () => window.clearInterval(id);
   }, []);
 
@@ -74,9 +73,9 @@ export function EmptyState() {
           aria-label="Example evidence extraction preview"
           className="lg:col-span-5 rounded-2xl border border-desk-border bg-desk-paper p-4 desk-shadow"
         >
-          <div className="flex items-center justify-between text-[11px] font-mono text-desk-tertiary">
-            <span>LIVE TRACE PREVIEW</span>
-            <span>{state.caption}</span>
+          <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-desk-tertiary">
+            <span className="shrink-0">LIVE TRACE PREVIEW</span>
+            <span className="truncate text-right">{state.caption}</span>
           </div>
 
           <div className="mt-3 flex items-start gap-3">

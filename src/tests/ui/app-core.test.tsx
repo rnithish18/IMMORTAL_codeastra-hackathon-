@@ -63,7 +63,7 @@ describe('BriefReady Core UI (Milestone 4)', () => {
     expect(screen.getAllByText(/around 15k/i).length).toBeGreaterThanOrEqual(2);
 
     await user.click(screen.getByRole('button', { name: /How it avoids guessing/i }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText(/Exact-offset quote lock/i)).toBeInTheDocument();
   });
 

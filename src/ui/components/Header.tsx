@@ -18,7 +18,7 @@ export function Header({
   onLogoClick,
 }: HeaderProps) {
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-desk-border bg-desk-bg/90 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-30 border-b border-desk-border bg-desk-bg/95">
       <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3 min-w-0">
           <button

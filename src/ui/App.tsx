@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckSquare,
   ClipboardCheck,
@@ -31,13 +31,11 @@ import type {
 import { BriefEditor } from './components/BriefEditor';
 import { ChecklistEditor } from './components/ChecklistEditor';
 import { ClarityMeter } from './components/ClarityMeter';
-import { CommandPalette } from './components/CommandPalette';
 import { ConfirmModal } from './components/ConfirmModal';
 import { ConfirmationSheet } from './components/ConfirmationSheet';
 import { CopyButton } from './components/CopyButton';
 import { EmptyState } from './components/EmptyState';
 import { EvidenceThreads } from './components/EvidenceThreads';
-import { ExplainerModal } from './components/ExplainerModal';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { InputPanel } from './components/InputPanel';
@@ -50,9 +48,18 @@ import {
   type RequirementTracking,
 } from './components/RequirementCards';
 import { ReviewTable, type LabelFilter } from './components/ReviewTable';
-import { ShortcutsDialog } from './components/ShortcutsDialog';
 import { Toast } from './components/Toast';
 import { copyTextWithFallback } from './utils/clipboard';
+
+const CommandPalette = lazy(() =>
+  import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette })),
+);
+const ExplainerModal = lazy(() =>
+  import('./components/ExplainerModal').then((m) => ({ default: m.ExplainerModal })),
+);
+const ShortcutsDialog = lazy(() =>
+  import('./components/ShortcutsDialog').then((m) => ({ default: m.ShortcutsDialog })),
+);
 
 type WorkspaceTab =
   | 'review'
@@ -907,26 +914,32 @@ export default function App() {
       )}
 
       <Footer onOpenExplainer={() => setExplainerOpen(true)} />
-      <ExplainerModal open={explainerOpen} onClose={() => setExplainerOpen(false)} />
-      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-      <CommandPalette
-        open={paletteOpen}
-        onOpenChange={setPaletteOpen}
-        hasAnalysis={Boolean(analysis)}
-        theme={theme}
-        skipRevealAnimation={skipAnimation}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-        onToggleSkipAnimation={() => setSkipAnimation((v) => !v)}
-        onLoadSample={handleSelectSample}
-        onSwitchTab={setActiveTab}
-        onRerun={() => requestRerun()}
-        onCopyAll={() => void handleCopyAll()}
-        onExportMd={handleExportMd}
-        onExportTxt={handleExportTxt}
-        onPrint={() => window.print()}
-        onClear={requestClear}
-        onOpenShortcuts={() => setShortcutsOpen(true)}
-      />
+      <Suspense fallback={null}>
+        {explainerOpen && (
+          <ExplainerModal open={explainerOpen} onClose={() => setExplainerOpen(false)} />
+        )}
+        {shortcutsOpen && (
+          <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+        )}
+        <CommandPalette
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          hasAnalysis={Boolean(analysis)}
+          theme={theme}
+          skipRevealAnimation={skipAnimation}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          onToggleSkipAnimation={() => setSkipAnimation((v) => !v)}
+          onLoadSample={handleSelectSample}
+          onSwitchTab={setActiveTab}
+          onRerun={() => requestRerun()}
+          onCopyAll={() => void handleCopyAll()}
+          onExportMd={handleExportMd}
+          onExportTxt={handleExportTxt}
+          onPrint={() => window.print()}
+          onClear={requestClear}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+        />
+      </Suspense>
       <ConfirmModal
         open={pendingAction !== null}
         title={
