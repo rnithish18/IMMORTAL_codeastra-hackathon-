@@ -52,7 +52,7 @@ export function ConfirmationSheet({
             text={markdown}
             label="Copy sheet"
             onCopied={onCopied}
-            ariaLabel="Copy confirmation sheet markdown"
+            ariaLabel="Copy sheet as markdown"
           />
           <button
             type="button"

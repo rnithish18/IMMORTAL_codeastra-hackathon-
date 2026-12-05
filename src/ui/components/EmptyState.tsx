@@ -162,30 +162,30 @@ export function EmptyState() {
 
               <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium transition-opacity duration-200 ${
+                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium transition-colors duration-200 ${
                     state.confirmedActive
-                      ? 'border-confirmed-border bg-confirmed-bg text-confirmed-text opacity-100'
-                      : 'border-desk-border bg-desk-muted text-desk-tertiary opacity-40'
+                      ? 'border-confirmed-border bg-confirmed-bg text-confirmed-text'
+                      : 'border-desk-border bg-desk-muted text-desk-secondary'
                   }`}
                 >
                   <CheckCircle2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                   Confirmed: website
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium transition-opacity duration-200 ${
+                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium transition-colors duration-200 ${
                     state.unclearActive
-                      ? 'border-unclear-border bg-unclear-bg text-unclear-text opacity-100'
-                      : 'border-desk-border bg-desk-muted text-desk-tertiary opacity-40'
+                      ? 'border-unclear-border bg-unclear-bg text-unclear-text'
+                      : 'border-desk-border bg-desk-muted text-desk-secondary'
                   }`}
                 >
                   <AlertTriangle className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                   Unclear: modern, quickly
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full border border-dashed px-2 py-0.5 font-medium transition-opacity duration-200 ${
+                  className={`inline-flex items-center gap-1 rounded-full border border-dashed px-2 py-0.5 font-medium transition-colors duration-200 ${
                     state.missingActive
-                      ? 'border-missing-border bg-missing-bg text-missing-text opacity-100'
-                      : 'border-desk-border bg-desk-muted text-desk-tertiary opacity-40'
+                      ? 'border-missing-border bg-missing-bg text-missing-text'
+                      : 'border-desk-border bg-desk-muted text-desk-secondary'
                   }`}
                 >
                   <CircleDashed className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />

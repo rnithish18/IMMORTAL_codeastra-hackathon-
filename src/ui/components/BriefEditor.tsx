@@ -101,7 +101,7 @@ export function BriefEditor({
           text={fullBriefMd}
           label="Copy brief"
           onCopied={onCopied}
-          ariaLabel="Copy full brief markdown"
+          ariaLabel="Copy brief as full markdown"
         />
       </div>
 

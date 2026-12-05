@@ -48,7 +48,8 @@ describe('Milestone 5B differentiators UI', () => {
 
       // Questions tab: Suggested badge + Tone switch (WhatsApp / Email / Formal)
       await user.click(screen.getByRole('tab', { name: /Questions/i }));
-      expect(screen.getByText(/Suggested/i)).toBeInTheDocument();
+      const qList = screen.getByRole('list', { name: /Client question cards/i });
+      expect(within(qList).getByText(/^Suggested$/i)).toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: /^Formal$/i }));
       expect(screen.getByText(/Project Scope & Requirements Clarification Request/i)).toBeInTheDocument();

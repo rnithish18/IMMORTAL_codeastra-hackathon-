@@ -95,7 +95,7 @@ describe('BriefReady Milestone 5 editable workflow & interactions', () => {
       );
 
       // Copy brief button works
-      await user.click(screen.getByRole('button', { name: /Copy full brief markdown/i }));
+      await user.click(screen.getByRole('button', { name: /Copy brief as full markdown/i }));
       expect(writeText).toHaveBeenCalled();
       expect(writeText.mock.calls[0]?.[0]).toContain('22 Dec confirmed on call');
 

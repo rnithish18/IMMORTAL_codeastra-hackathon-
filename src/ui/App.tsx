@@ -459,7 +459,15 @@ export default function App() {
         reason: 'Suggested common decision prompt (not stated by client).',
         suggested: true,
       };
-      setQuestions((prev) => [...prev, q]);
+      setQuestions((prev) => {
+        const firstP2OrLowerIdx = prev.findIndex((item) => item.priority >= 2);
+        if (firstP2OrLowerIdx === -1) return [...prev, q];
+        return [
+          ...prev.slice(0, firstP2OrLowerIdx),
+          q,
+          ...prev.slice(firstP2OrLowerIdx),
+        ];
+      });
       setAddedSuggestedTexts((prev) => {
         const next = new Set(prev);
         next.add(decisionText);
@@ -608,8 +616,8 @@ export default function App() {
                 <ClarityMeter counts={analysis.counts} />
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex items-center gap-1.5 rounded-xl border border-desk-border bg-desk-surface px-2.5 py-2 text-xs text-desk-secondary cursor-pointer">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <label className="inline-flex items-center gap-1.5 rounded-xl border border-desk-border bg-desk-surface px-2.5 py-1.5 text-xs text-desk-secondary cursor-pointer">
                   <input
                     type="checkbox"
                     checked={skipAnimation}
@@ -623,14 +631,14 @@ export default function App() {
                 <CopyButton
                   text={fullMarkdown}
                   label="Copy all"
-                  size="md"
+                  size="sm"
                   onCopied={showToast}
                 />
 
                 <button
                   type="button"
                   onClick={handleExportMd}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-desk-border bg-desk-surface px-3 py-2 text-xs font-medium text-desk-ink hover:bg-desk-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="inline-flex items-center gap-1 rounded-lg border border-desk-border bg-desk-surface px-2.5 py-1.5 text-xs font-medium text-desk-ink hover:bg-desk-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <Download className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                   .md
@@ -639,7 +647,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleExportTxt}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-desk-border bg-desk-surface px-3 py-2 text-xs font-medium text-desk-ink hover:bg-desk-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="inline-flex items-center gap-1 rounded-lg border border-desk-border bg-desk-surface px-2.5 py-1.5 text-xs font-medium text-desk-ink hover:bg-desk-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <Download className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                   .txt
@@ -648,7 +656,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-desk-border bg-desk-surface px-3 py-2 text-xs font-medium text-desk-ink hover:bg-desk-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-desk-border bg-desk-surface px-2.5 py-1.5 text-xs font-medium text-desk-ink hover:bg-desk-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <Printer className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                   Print
@@ -657,16 +665,16 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => requestRerun()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-desk-border bg-desk-surface px-3 py-2 text-xs font-medium text-desk-ink hover:bg-desk-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="inline-flex items-center gap-1 rounded-lg border border-desk-border bg-desk-surface px-2.5 py-1.5 text-xs font-medium text-desk-ink hover:bg-desk-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                  Re-run review
+                  Re-run
                 </button>
 
                 <button
                   type="button"
                   onClick={requestClear}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-desk-border bg-desk-surface px-3 py-2 text-xs font-medium text-desk-secondary hover:bg-desk-muted hover:text-desk-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="inline-flex items-center gap-1 rounded-lg border border-desk-border bg-desk-surface px-2.5 py-1.5 text-xs font-medium text-desk-secondary hover:bg-desk-muted hover:text-desk-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                   Clear
@@ -729,7 +737,7 @@ export default function App() {
                 <div
                   role="tablist"
                   aria-label="BriefReady workspace views"
-                  className="no-print flex overflow-x-auto border-b border-desk-border bg-desk-paper px-3 pt-2 gap-1"
+                  className="no-print flex overflow-x-auto sm:flex-wrap border-b border-desk-border bg-desk-paper px-3 pt-2 gap-1"
                 >
                   {tabs.map((tab) => {
                     const selected = activeTab === tab.id;
@@ -743,7 +751,7 @@ export default function App() {
                         aria-selected={selected}
                         aria-controls={`panel-${tab.id}`}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-t-xl border-b-2 px-3 py-2.5 text-xs sm:text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                        className={`inline-flex items-center gap-1 whitespace-nowrap rounded-t-xl border-b-2 px-2.5 py-2 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                           selected
                             ? 'border-brand bg-desk-surface text-brand'
                             : 'border-transparent text-desk-secondary hover:text-desk-ink'

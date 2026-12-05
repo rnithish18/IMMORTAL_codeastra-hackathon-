@@ -143,7 +143,7 @@ export function InputPanel({
           <button
             type="button"
             onClick={() => onReview()}
-            className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-desk-surface"
+            className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-[var(--on-brand)] shadow-sm hover:bg-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-desk-surface"
           >
             <span>Review request</span>
             <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />

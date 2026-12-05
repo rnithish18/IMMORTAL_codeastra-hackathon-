@@ -152,7 +152,7 @@ export function RequirementCards({
                                     }
                                     className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                                       active
-                                        ? 'bg-brand text-white'
+                                        ? 'bg-brand text-[var(--on-brand)]'
                                         : 'text-desk-secondary hover:text-desk-ink'
                                     }`}
                                   >

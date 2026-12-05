@@ -76,14 +76,14 @@ export function ReviewTable({
                 onClick={() => onChangeFilter(opt.id)}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   active
-                    ? 'border-brand bg-brand text-white'
+                    ? 'border-brand bg-brand text-[var(--on-brand)]'
                     : 'border-desk-border bg-desk-paper text-desk-secondary hover:bg-desk-muted hover:text-desk-ink'
                 }`}
               >
                 <span>{opt.label}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.2 text-[11px] ${
-                    active ? 'bg-white/20 text-white' : 'bg-desk-muted text-desk-ink'
+                    active ? 'bg-black/15 text-[var(--on-brand)]' : 'bg-desk-muted text-desk-ink'
                   }`}
                 >
                   {opt.count}

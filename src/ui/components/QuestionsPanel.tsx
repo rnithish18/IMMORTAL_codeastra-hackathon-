@@ -60,7 +60,7 @@ export function QuestionsPanel({
           text={messagePreview}
           label="Copy as message"
           onCopied={onCopied}
-          ariaLabel="Copy questions as a formatted client message"
+          ariaLabel="Copy as message (formatted client message)"
         />
       </div>
 
@@ -219,7 +219,7 @@ export function QuestionsPanel({
                       onClick={() => onChangeTone(opt.id)}
                       className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                         tone === opt.id
-                          ? 'bg-brand text-white'
+                          ? 'bg-brand text-[var(--on-brand)]'
                           : 'text-desk-secondary hover:text-desk-ink'
                       }`}
                     >
@@ -237,7 +237,12 @@ export function QuestionsPanel({
               />
             </div>
 
-            <div className="mt-2.5 max-h-40 overflow-y-auto rounded-2xl rounded-tl-sm border border-brand/25 bg-brand-soft/60 px-3.5 py-2.5">
+            <div
+              role="region"
+              aria-label="Client message preview"
+              tabIndex={0}
+              className="mt-2.5 max-h-40 overflow-y-auto rounded-2xl rounded-tl-sm border border-brand/25 bg-brand-soft/60 px-3.5 py-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
               <pre className="whitespace-pre-wrap font-sans text-xs text-desk-ink leading-relaxed">
                 {messagePreview}
               </pre>

@@ -26,7 +26,7 @@ export function Header({
             onClick={onLogoClick}
             className="group flex items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-lg"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-white shadow-sm transition-transform group-hover:scale-[1.03]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-[var(--on-brand)] shadow-sm transition-transform group-hover:scale-[1.03]">
               <FileText className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <span className="min-w-0">
@@ -57,7 +57,7 @@ export function Header({
             <button
               type="button"
               onClick={onOpenCommandPalette}
-              aria-label="Open command palette (Ctrl+K)"
+              aria-label="Open command palette, Ctrl K"
               className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-desk-border bg-desk-surface px-2.5 py-1.5 text-xs font-medium text-desk-secondary hover:bg-desk-muted hover:text-desk-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <Command className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />

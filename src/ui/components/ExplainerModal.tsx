@@ -109,7 +109,7 @@ export function ExplainerModal({ open, onClose }: ExplainerModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-[var(--on-brand)] hover:bg-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Got it
           </button>
