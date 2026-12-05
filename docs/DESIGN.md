@@ -27,6 +27,7 @@
 | `--text-secondary` | `#4E4A42` | `#BAB4A8` | Helper copy, metadata (> 7:1 contrast) |
 | `--text-tertiary` | `#6B665C` | `#969084` | Subtle captions, line markers (>= 4.7:1 contrast) |
 | `--brand-primary` | `#14534A` | `#4EB8A8` | Primary CTAs, active tabs, focus accents |
+| `--on-brand` | `#FFFFFF` | `#06211C` | Text/icons on `--brand-primary` fills (>= 7:1 contrast) |
 | `--brand-primary-hover` | `#0E3D36` | `#6AD0C1` | Hover state for primary buttons |
 | `--brand-soft` | `#E4F0ED` | `#162E2A` | Subtle brand callout tint |
 | `--confirmed-text` | `#0F5A43` | `#6DE2BB` | Confirmed label text & check icon (>= 6.5:1) |
@@ -62,14 +63,16 @@ Zero external Google Fonts requests — all font files ship locally via `@fontso
 
 ## 4. Layout, Spacing & Elevation
 
-- **Grid & Container:** 12-column responsive CSS Grid (`max-width: 1280px`, `24px` desktop gutter, `16px` mobile padding). Two-column split after analysis: 5 columns (`OriginalPane`) + 7 columns (`Review / Brief / Checklist / Questions` workspace).
+- **Grid & Container:** 12-column responsive CSS Grid (`max-width: 1280px`, `24px` desktop gutter, `16px` mobile padding). Two-column split after analysis: 5 columns (`OriginalPane`) + 7 columns (6-tab workspace: `Review`, `Requirements`, `Brief`, `Checklist`, `Questions`, `Confirm Sheet`).
+- **Header Chrome:** Crisp hairline border over solid translucent `bg-desk-bg/95` sticky bar (avoiding heavy full-width `backdrop-blur` filters that degrade mobile compositor scrolling and add visual haze).
 - **Spacing Scale:** Strict 8px base (`4`, `8`, `12`, `16`, `24`, `32`, `48`, `64px`).
 - **Radius & Borders:** `12px`–`16px` card radii, `8px` input/button radii, `1px solid var(--border-hairline)` everywhere.
 - **Shadows:** Soft ambient paper shadows (`0 1px 2px rgba(23,22,20,0.04), 0 8px 24px -8px rgba(23,22,20,0.08)` in light mode).
+- **Lazy Workspace Transitions:** `WorkspaceView`, modal dialogs, and the `analyze()` engine module load dynamically on demand behind an accessible `WorkspaceSkeleton` placeholder (`aria-busy="true"`).
 - **Responsive Breakpoints:**
-  - `>= 1024px (1280px+)`: Side-by-side Evidence Desk + SVG Evidence Threads overlay.
-  - `768px`: Compact 2-column or split header with clean tab navigation.
-  - `360px`: Collapsible `OriginalPane` accordion at top, full-width tabbed workspace below, sticky bottom mobile action bar (`Copy all`, `Review` / `Edit`), zero horizontal scroll.
+  - `>= 1024px (1280px+)`: Side-by-side Evidence Desk + SVG Evidence Threads overlay + wrapped multi-row 6-tab navigation bar.
+  - `768px`: Compact split header with wrapping tab navigation and zero horizontal overflow.
+  - `360px`: Collapsible `OriginalPane` accordion at top, full-width tabbed workspace below, sticky bottom mobile action bar (`Copy all`, `Edit`), zero horizontal scroll.
 
 ---
 
@@ -79,9 +82,12 @@ Zero external Google Fonts requests — all font files ship locally via `@fontso
 2. **Gap Markers:** Every unresolved `To be confirmed` slot in `BriefEditor` uses a `1.5px dashed` border and a subtle diagonal hatch background (`45deg` transparent/`--missing-bg` stripes). Typing a user override smoothly transitions the field into a solid, verified-by-user card while retaining a subtle `"Edited manually"` indicator.
 3. **Clarity Meter:** Compact segmented meter + ring labeled strictly `"X of Y points settled"` computed exclusively from counts (`confirmed / (confirmed + unclear + missing)`). Never shows an opaque percentage grade.
 4. **Analysis Reveal:** Clicking `"Review request"` cascades highlights in reading order across ~600ms total. Automatically bypassed when `prefers-reduced-motion: reduce` is active or when the user enables the `"Skip animation"` toggle.
-5. **Question Cards:** Prioritized cards (`P1`, `P2`, `P3`) citing the client's exact quote chip, per-card copy button, `"Mark as asked"` state toggle, and a sticky chat-bubble preview footer with `"Copy as message"`.
-6. **Command Palette & Keyboard Shortcuts:** `Ctrl/Cmd+K` opens a `cmdk` palette (`Analyze`, `Load sample`, `Switch tab`, `Copy all`, `Toggle theme`, `Clear`). Pressing `?` opens the shortcut reference dialog.
-7. **Live Re-Highlight:** Editing the client text inline and pressing `Ctrl/Cmd+Enter` re-runs the pure engine cleanly and highlights newly settled or open items.
+5. **Question Cards & Message Tones:** Prioritized cards (`P1`, `P2`, `P3`) citing the client's exact quote chip, per-card copy button, `"Mark as asked"` toggle, 8-card initial cap with `"Show all"`, tone switcher (`WhatsApp`, `Email`, `Formal`), and a keyboard-focusable (`tabIndex={0}`) sticky chat-bubble preview footer with `"Copy as message"`.
+6. **Requirement DNA Cards & Suggestions:** Every finding gets a stable tracking card (`REQ-XX` / `UNC-XX` / `GAP-XX`) with manual verification statuses and notes. `Feature`/`Deliverable` cards surface common technical decision prompts clearly badged *"Common decisions for this kind of feature. Not stated by the client."* with a one-click `"Add as question"` action.
+7. **Area Readiness Radar & Bars:** Compact 6-area hexagon radar SVG + itemized topic drill-down (`Scope`, `Timeline`, `Budget`, `Content & ownership`, `Approval & done`, `Technical & hosting`) powered strictly by settled/partly topic counts with an expandable `"How this is calculated"` explainer.
+8. **Client Confirmation Sheet:** Dedicated printable view separating `"What we understood (in your words)"` (`Confirmed` quotes only, never `Unclear` or `Missing`), `"Decisions we need from you"`, sign-off lines, and non-binding draft disclaimer.
+9. **Command Palette & Keyboard Shortcuts:** `Ctrl/Cmd+K` opens a `cmdk` palette (`Analyze`, `Load sample`, `Switch tab`, `Copy all`, `Toggle theme`, `Clear`). Pressing `?` opens the shortcut reference dialog.
+10. **Live Re-Highlight:** Editing the client text inline and pressing `Ctrl/Cmd+Enter` re-runs the pure engine cleanly and highlights newly settled or open items.
 
 ---
 
