@@ -1,0 +1,359 @@
+[
+  {
+    "term": "modern",
+    "reason": "No style reference, layout direction, or example sites given.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "what visual style or reference websites match what you have in mind"
+  },
+  {
+    "term": "simple",
+    "reason": "Unclear which pages, flows, or features are excluded to keep it simple.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "which exact pages and features should be included vs left out"
+  },
+  {
+    "term": "clean",
+    "reason": "Subjective visual term with no concrete style reference.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "what visual examples or layout references you like"
+  },
+  {
+    "term": "minimal",
+    "reason": "Unclear how much content or functionality should be stripped back.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "what reference examples capture the minimal look you want"
+  },
+  {
+    "term": "sleek",
+    "reason": "No visual reference or brand aesthetic provided.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "which brand or website style feels right to you"
+  },
+  {
+    "term": "professional",
+    "reason": "No brand tone, industry benchmark, or visual reference given.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "what tone or example websites feel right for your audience"
+  },
+  {
+    "term": "nice",
+    "reason": "Subjective quality word without measurable visual or functional criteria.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "what specific look or examples you would consider a great result"
+  },
+  {
+    "term": "beautiful",
+    "reason": "Subjective aesthetic term with no reference examples.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "which 2-3 example sites match the aesthetic you want"
+  },
+  {
+    "term": "attractive",
+    "reason": "No visual direction or target aesthetic defined.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "what visual style or references you want us to aim for"
+  },
+  {
+    "term": "catchy",
+    "reason": "Creative style, copy tone, and visual references are not specified.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "what tone or visual style feels catchy for your audience"
+  },
+  {
+    "term": "premium",
+    "reason": "Unclear what level of visual polish, motion, or custom work is expected.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "what makes it feel premium to you (references, typography, custom visuals)"
+  },
+  {
+    "term": "high-quality",
+    "reason": "No measurable quality standard or acceptance criteria defined.",
+    "priority": 2,
+    "group": "done-criteria",
+    "questionHint": "what concrete quality checks must pass before launch"
+  },
+  {
+    "term": "high quality",
+    "reason": "No measurable quality standard or acceptance criteria defined.",
+    "priority": 2,
+    "group": "done-criteria",
+    "questionHint": "what concrete quality checks must pass before launch"
+  },
+  {
+    "term": "user-friendly",
+    "reason": "No specific user flows, accessibility level, or usability targets named.",
+    "priority": 2,
+    "group": "usability",
+    "questionHint": "which user journeys need to be smoothest and who the main users are"
+  },
+  {
+    "term": "user friendly",
+    "reason": "No specific user flows, accessibility level, or usability targets named.",
+    "priority": 2,
+    "group": "usability",
+    "questionHint": "which user journeys need to be smoothest and who the main users are"
+  },
+  {
+    "term": "intuitive",
+    "reason": "No target user persona or key navigation flow specified.",
+    "priority": 2,
+    "group": "usability",
+    "questionHint": "what core tasks users should complete without guidance"
+  },
+  {
+    "term": "easy",
+    "reason": "Unclear which workflow should be simplified or automated.",
+    "priority": 2,
+    "group": "usability",
+    "questionHint": "which exact user step needs to be as simple as possible"
+  },
+  {
+    "term": "fast",
+    "reason": "No target load time, performance benchmark, or delivery date given.",
+    "priority": 2,
+    "group": "performance-or-deadline",
+    "questionHint": "whether you mean page speed or an early delivery date"
+  },
+  {
+    "term": "quickly",
+    "reason": "Urgency expressed with no concrete target date or deadline.",
+    "priority": 1,
+    "group": "deadline",
+    "questionHint": "what date do you need this by"
+  },
+  {
+    "term": "quick",
+    "reason": "Timeline or scope implied to be quick without concrete bounds.",
+    "priority": 1,
+    "group": "deadline",
+    "questionHint": "what exact delivery date or scope size you have in mind"
+  },
+  {
+    "term": "soon",
+    "reason": "Open-ended timeline with no calendar date or bounded window.",
+    "priority": 1,
+    "group": "deadline",
+    "questionHint": "what specific target date you are aiming for"
+  },
+  {
+    "term": "asap",
+    "reason": "Urgency stated without a specific delivery date.",
+    "priority": 1,
+    "group": "deadline",
+    "questionHint": "what exact date or day you need the first version live"
+  },
+  {
+    "term": "urgent",
+    "reason": "Urgency stated without a specific deadline or milestone.",
+    "priority": 1,
+    "group": "deadline",
+    "questionHint": "what hard deadline is driving the schedule"
+  },
+  {
+    "term": "flexible",
+    "reason": "Unclear which scope, timeline, or budget parameters can vary.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "which parts of scope, budget, or timeline are flexible"
+  },
+  {
+    "term": "scalable",
+    "reason": "No expected traffic, user volume, or growth targets stated.",
+    "priority": 2,
+    "group": "constraints",
+    "questionHint": "what user volume or traffic growth we should plan for"
+  },
+  {
+    "term": "secure",
+    "reason": "No specific security controls, auth, or compliance needs named.",
+    "priority": 2,
+    "group": "constraints",
+    "questionHint": "what specific security or compliance rules apply (e.g. login, PCI, GDPR)"
+  },
+  {
+    "term": "robust",
+    "reason": "Reliability expectations and error-handling bounds are undefined.",
+    "priority": 2,
+    "group": "constraints",
+    "questionHint": "what reliability or uptime expectations matter most"
+  },
+  {
+    "term": "responsive",
+    "reason": "Target devices or mobile breakpoints are not explicitly listed.",
+    "priority": 2,
+    "group": "platform",
+    "questionHint": "which devices or screen sizes are most important for your users"
+  },
+  {
+    "term": "engaging",
+    "reason": "No interaction style or content goal specified.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "what interactive elements or content goals you want"
+  },
+  {
+    "term": "unique",
+    "reason": "No differentiation criteria or custom design examples provided.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "what should set this design apart from competitors"
+  },
+  {
+    "term": "creative",
+    "reason": "No creative direction, references, or boundaries supplied.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "how bold or experimental the design can be"
+  },
+  {
+    "term": "standard",
+    "reason": "Unclear which features or pages are assumed as standard.",
+    "priority": 1,
+    "group": "scope-clarity",
+    "questionHint": "which exact pages and features you consider standard here"
+  },
+  {
+    "term": "basic",
+    "reason": "Does not list which exact pages or features are included vs excluded.",
+    "priority": 1,
+    "group": "scope-clarity",
+    "questionHint": "which exact pages and features should be in the basic version"
+  },
+  {
+    "term": "good",
+    "reason": "Subjective quality term without measurable criteria.",
+    "priority": 2,
+    "group": "done-criteria",
+    "questionHint": "what specific criteria define a good result for you"
+  },
+  {
+    "term": "better",
+    "reason": "No baseline or comparison target specified.",
+    "priority": 2,
+    "group": "done-criteria",
+    "questionHint": "what existing site or experience we should improve upon"
+  },
+  {
+    "term": "best",
+    "reason": "Subjective superlative without measurable criteria.",
+    "priority": 2,
+    "group": "done-criteria",
+    "questionHint": "which outcomes matter most to get right first"
+  },
+  {
+    "term": "a few",
+    "reason": "Unbounded quantity with no exact count specified.",
+    "priority": 1,
+    "group": "quantity",
+    "questionHint": "the exact number of items you need"
+  },
+  {
+    "term": "some",
+    "reason": "Unspecified quantity or subset of items.",
+    "priority": 2,
+    "group": "quantity",
+    "questionHint": "which exact items or how many should be included"
+  },
+  {
+    "term": "several",
+    "reason": "Unbounded count; exact number not specified.",
+    "priority": 1,
+    "group": "quantity",
+    "questionHint": "the exact count you have in mind"
+  },
+  {
+    "term": "and so on",
+    "reason": "Open-ended trailing phrase leaves remaining scope items unstated.",
+    "priority": 1,
+    "group": "scope-clarity",
+    "questionHint": "what other items you had in mind beyond the ones listed"
+  },
+  {
+    "term": "etc.",
+    "reason": "Open-ended abbreviation hides unspecified deliverables or features.",
+    "priority": 1,
+    "group": "scope-clarity",
+    "questionHint": "the full list of items covered by etc."
+  },
+  {
+    "term": "etc",
+    "reason": "Open-ended abbreviation hides unspecified deliverables or features.",
+    "priority": 1,
+    "group": "scope-clarity",
+    "questionHint": "the full list of items covered by etc"
+  },
+  {
+    "term": "something like",
+    "reason": "Approximate comparison without concrete scope boundaries.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "which specific parts of that example you want to keep or skip"
+  },
+  {
+    "term": "similar to",
+    "reason": "Reference comparison leaves differences and exact scope unstated.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "which exact features or layout details from that reference apply"
+  },
+  {
+    "term": "maybe",
+    "reason": "Tentative wording; unclear whether in scope or optional.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "whether this item should be included in the initial scope"
+  },
+  {
+    "term": "possibly",
+    "reason": "Tentative wording; unclear whether committed to scope.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "whether this should be part of v1 or deferred"
+  },
+  {
+    "term": "i think",
+    "reason": "Uncertain phrasing; requirement is not firmly confirmed.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "whether you would like to lock this in for the brief"
+  },
+  {
+    "term": "as needed",
+    "reason": "Trigger conditions and scope boundaries are undefined.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "what exact situations or limits define as needed"
+  },
+  {
+    "term": "whatever works",
+    "reason": "Decision deferred with no preferences or constraints stated.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "whether you have any preference or constraint we should follow"
+  },
+  {
+    "term": "kindly do the needful",
+    "reason": "Open-ended phrasing; exact deliverables or next actions are not specified.",
+    "priority": 1,
+    "group": "scope-clarity",
+    "questionHint": "which exact deliverables or actions you want prioritized first"
+  },
+  {
+    "term": "do the needful",
+    "reason": "Open-ended phrasing; exact deliverables or next actions are not specified.",
+    "priority": 1,
+    "group": "scope-clarity",
+    "questionHint": "which exact deliverables or actions you want prioritized first"
+  }
+]
