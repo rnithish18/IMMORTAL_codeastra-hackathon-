@@ -122,6 +122,17 @@ body {
   text-underline-offset: 3px;
 }
 
+.minimap-unclear {
+  background-color: var(--unclear-border);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--unclear-border),
+    var(--unclear-border) 2px,
+    var(--unclear-bg) 2px,
+    var(--unclear-bg) 4px
+  );
+}
+
 @keyframes evidence-pulse {
   0% {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-primary) 50%, transparent);

@@ -29,7 +29,7 @@ import { ConfirmationSheet } from './ConfirmationSheet';
 import { CopyButton } from './CopyButton';
 import { EvidenceThreads } from './EvidenceThreads';
 import { Legend } from './Legend';
-import { OriginalPane } from './OriginalPane';
+import { OriginalPane, type OriginalViewMode } from './OriginalPane';
 import { QuestionsPanel } from './QuestionsPanel';
 import { ReadinessRadar } from './ReadinessRadar';
 import { RequirementCards, type RequirementTracking } from './RequirementCards';
@@ -93,6 +93,10 @@ interface WorkspaceViewProps {
   onChangeTone: (tone: MessageTone) => void;
   onToggleAsked: (id: string) => void;
   onEditQuestion: (id: string, nextText: string) => void;
+  viewMode: OriginalViewMode;
+  onChangeViewMode: (mode: OriginalViewMode) => void;
+  focusedQuestionId: string | null;
+  onAskMissingFinding: (finding: Finding) => void;
 }
 
 export function WorkspaceView({
@@ -145,6 +149,10 @@ export function WorkspaceView({
   onChangeTone,
   onToggleAsked,
   onEditQuestion,
+  viewMode,
+  onChangeViewMode,
+  focusedQuestionId,
+  onAskMissingFinding,
 }: WorkspaceViewProps) {
   const tabs = [
     {
@@ -301,6 +309,9 @@ export function WorkspaceView({
             registerMarkRef={registerMarkRef}
             registerGapRef={registerGapRef}
             revealedCount={revealedCount}
+            viewMode={viewMode}
+            onChangeViewMode={onChangeViewMode}
+            onAskMissingFinding={onAskMissingFinding}
           />
         </div>
 
@@ -413,6 +424,7 @@ export function WorkspaceView({
                   onEditQuestion={onEditQuestion}
                   onJumpToFinding={onJumpToFinding}
                   onCopied={onShowToast}
+                  focusedQuestionId={focusedQuestionId}
                 />
               </div>
             )}

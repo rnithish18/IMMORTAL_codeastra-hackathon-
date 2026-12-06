@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Lightbulb, MessageSquare, Quote } from 'lucide-react';
 import { formatQuestionsWithTone } from '../../engine/questions';
 import type { MessageTone, QuestionItem } from '../../engine/types';
@@ -13,6 +13,7 @@ interface QuestionsPanelProps {
   onEditQuestion: (id: string, nextText: string) => void;
   onJumpToFinding: (findingId: string) => void;
   onCopied: (msg: string) => void;
+  focusedQuestionId?: string | null;
 }
 
 const PRIORITY_STYLE: Record<1 | 2 | 3, string> = {
@@ -32,8 +33,28 @@ export function QuestionsPanel({
   onEditQuestion,
   onJumpToFinding,
   onCopied,
+  focusedQuestionId = null,
 }: QuestionsPanelProps) {
   const [showAll, setShowAll] = useState(false);
+  const cardRefs = useRef<Map<string, HTMLLIElement>>(new Map());
+
+  useEffect(() => {
+    if (!focusedQuestionId) return;
+    const idx = questions.findIndex((q) => q.id === focusedQuestionId);
+    if (idx >= VISIBLE_CAP) {
+      setShowAll(true);
+    }
+    const timer = window.setTimeout(() => {
+      const el = cardRefs.current.get(focusedQuestionId);
+      if (el) {
+        if (typeof el.scrollIntoView === 'function') {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        el.focus?.();
+      }
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [focusedQuestionId, questions]);
 
   const visibleQuestions = showAll ? questions : questions.slice(0, VISIBLE_CAP);
   const hasMore = questions.length > VISIBLE_CAP;
@@ -78,10 +99,17 @@ export function QuestionsPanel({
               return (
                 <li
                   key={q.id}
-                  className={`rounded-xl border p-4 transition-opacity duration-150 ${
-                    isAsked
-                      ? 'border-desk-border bg-desk-muted/50 opacity-70'
-                      : 'border-desk-border bg-desk-paper'
+                  tabIndex={-1}
+                  ref={(el) => {
+                    if (el) cardRefs.current.set(q.id, el);
+                    else cardRefs.current.delete(q.id);
+                  }}
+                  className={`rounded-xl border p-4 transition-all duration-150 focus:outline-none ${
+                    focusedQuestionId === q.id
+                      ? 'border-brand ring-2 ring-brand/60 bg-desk-paper'
+                      : isAsked
+                        ? 'border-desk-border bg-desk-muted/50 opacity-70'
+                        : 'border-desk-border bg-desk-paper'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">

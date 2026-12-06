@@ -8,6 +8,7 @@ interface ShortcutsDialogProps {
 
 const SHORTCUTS = [
   { keys: 'Ctrl / Cmd + Enter', action: 'Run or re-run review from text box' },
+  { keys: 'F', action: "Toggle What they wrote / What's settled view" },
   { keys: 'Ctrl / Cmd + K', action: 'Open command palette' },
   { keys: '?', action: 'Open keyboard shortcuts help' },
   { keys: 'Tab / Enter / Space', action: 'Select highlighted phrase or finding row' },

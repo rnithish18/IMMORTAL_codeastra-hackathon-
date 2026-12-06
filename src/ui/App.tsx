@@ -1,16 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, RotateCcw } from 'lucide-react';
-import {
-  briefStateFromAnalysis,
-  exportFullMarkdown,
-  exportFullPlainText,
-  type EditableBriefState,
-} from '../engine/export';
-import { buildReadinessReport } from '../engine/readiness';
-import { buildRequirementCards } from '../engine/requirements';
+import type { EditableBriefState } from '../engine/export';
+import { SAMPLE_REQUESTS } from '../engine/samples';
 import type {
   Analysis,
   ChecklistItem,
+  Finding,
   MessageTone,
   QuestionItem,
   RequirementCard,
@@ -21,11 +16,15 @@ import { EmptyState } from './components/EmptyState';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { InputPanel } from './components/InputPanel';
+import type { OriginalViewMode } from './components/OriginalPane';
 import { type RequirementTracking } from './components/RequirementCards';
 import { type LabelFilter } from './components/ReviewTable';
 import { Toast } from './components/Toast';
 import type { WorkspaceTab } from './components/WorkspaceView';
 import { copyTextWithFallback } from './utils/clipboard';
+import { sharedPrivacyMonitor, type PrivacySnapshot } from './utils/privacyMonitor';
+
+type WorkspaceBundle = typeof import('../engine/workspaceBundle');
 
 const WorkspaceView = lazy(() =>
   import('./components/WorkspaceView').then((m) => ({ default: m.WorkspaceView })),
@@ -107,12 +106,18 @@ export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
   const [skipAnimation, setSkipAnimation] = useState<boolean>(getInitialSkipAnimation);
   const [rawInput, setRawInput] = useState('');
+  const [engineBundle, setEngineBundle] = useState<WorkspaceBundle | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('review');
+  const [viewMode, setViewMode] = useState<OriginalViewMode>('wrote');
+  const [focusedQuestionId, setFocusedQuestionId] = useState<string | null>(null);
   const [filter, setFilter] = useState<LabelFilter>('all');
   const [selectedFindingId, setSelectedFindingId] = useState<string | null>(null);
   const [hoveredFindingId, setHoveredFindingId] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [privacySnapshot, setPrivacySnapshot] = useState<PrivacySnapshot>(() =>
+    sharedPrivacyMonitor.getSnapshot(),
+  );
 
   // Editable outputs & tracking (preserved across tab switches)
   const [briefState, setBriefState] = useState<EditableBriefState | null>(null);
@@ -143,6 +148,8 @@ export default function App() {
   const rowRefs = useRef<Map<string, HTMLElement>>(new Map());
   const gapRef = useRef<HTMLElement | null>(null);
   const revealTimerRef = useRef<number | null>(null);
+  const focusTimerRef = useRef<number | null>(null);
+  const jumpTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -180,23 +187,52 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  // Global '?' keyboard shortcut outside editable controls
+  useEffect(() => {
+    const detach = sharedPrivacyMonitor.attach();
+    const unsub = sharedPrivacyMonitor.subscribe(setPrivacySnapshot);
+    return () => {
+      unsub();
+      detach();
+    };
+  }, []);
+
+  // Global keyboard shortcuts (Ctrl/Cmd+K palette, '?' shortcuts, 'F' Fog/Fact lens)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+        return;
+      }
+
       const target = e.target as HTMLElement | null;
       const isEditable =
         target?.tagName === 'INPUT' ||
         target?.tagName === 'TEXTAREA' ||
         target?.tagName === 'SELECT' ||
         target?.isContentEditable;
+
       if (!isEditable && e.key === '?') {
         e.preventDefault();
         setShortcutsOpen((v) => !v);
+      } else if (
+        !isEditable &&
+        e.key.toLowerCase() === 'f' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        analysis &&
+        !explainerOpen &&
+        !shortcutsOpen &&
+        !paletteOpen
+      ) {
+        e.preventDefault();
+        setViewMode((prev) => (prev === 'wrote' ? 'settled' : 'wrote'));
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [analysis, explainerOpen, shortcutsOpen, paletteOpen]);
 
   const registerMarkRef = useCallback((id: string, el: HTMLElement | null) => {
     if (el) markRefs.current.set(id, el);
@@ -254,6 +290,12 @@ export default function App() {
       if (revealTimerRef.current !== null) {
         window.clearInterval(revealTimerRef.current);
       }
+      if (focusTimerRef.current !== null) {
+        window.clearTimeout(focusTimerRef.current);
+      }
+      if (jumpTimerRef.current !== null) {
+        window.clearTimeout(jumpTimerRef.current);
+      }
     };
   }, []);
 
@@ -264,10 +306,14 @@ export default function App() {
         return;
       }
       setValidationError(null);
-      const { analyze } = await import('../engine/analyze');
-      const result = analyze(textToAnalyze);
+      sharedPrivacyMonitor.markActivityStarted();
+      const bundle = engineBundle ?? (await import('../engine/workspaceBundle'));
+      if (!engineBundle) {
+        setEngineBundle(bundle);
+      }
+      const result = bundle.analyze(textToAnalyze);
       setAnalysis(result);
-      setBriefState(briefStateFromAnalysis(result));
+      setBriefState(bundle.briefStateFromAnalysis(result));
       setChecklist(result.checklist);
       setQuestions(result.questions);
       setAskedIds(new Set());
@@ -276,13 +322,15 @@ export default function App() {
       setHasEdits(false);
       setSelectedFindingId(null);
       setHoveredFindingId(null);
+      setFocusedQuestionId(null);
+      setViewMode('wrote');
       setFilter('all');
       setActiveTab('review');
 
       const spannedCount = result.findings.filter((f) => f.label !== 'missing').length;
       startRevealAnimation(spannedCount);
     },
-    [startRevealAnimation],
+    [engineBundle, startRevealAnimation],
   );
 
   const executeClear = useCallback(() => {
@@ -297,6 +345,8 @@ export default function App() {
     setHasEdits(false);
     setSelectedFindingId(null);
     setHoveredFindingId(null);
+    setFocusedQuestionId(null);
+    setViewMode('wrote');
     setValidationError(null);
     setActiveTab('review');
     setPendingAction(null);
@@ -343,13 +393,34 @@ export default function App() {
   const handleJumpToFinding = useCallback((findingId: string) => {
     setActiveTab('review');
     setSelectedFindingId(findingId);
-    window.setTimeout(() => {
+    if (jumpTimerRef.current !== null) {
+      window.clearTimeout(jumpTimerRef.current);
+    }
+    jumpTimerRef.current = window.setTimeout(() => {
       const rowEl = rowRefs.current.get(findingId);
       if (rowEl && typeof rowEl.scrollIntoView === 'function') {
         rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }, 40);
   }, []);
+
+  const handleAskMissingFinding = useCallback(
+    (finding: Finding) => {
+      const match =
+        questions.find((q) => q.findingIds.includes(finding.id)) ??
+        questions.find((q) => q.topic.toLowerCase() === finding.topic.toLowerCase()) ??
+        null;
+      setActiveTab('questions');
+      setFocusedQuestionId(match ? match.id : null);
+      if (focusTimerRef.current !== null) {
+        window.clearTimeout(focusTimerRef.current);
+      }
+      if (match) {
+        focusTimerRef.current = window.setTimeout(() => setFocusedQuestionId(null), 2200);
+      }
+    },
+    [questions],
+  );
 
   const handleBriefChange = useCallback((field: keyof EditableBriefState, value: string) => {
     setBriefState((prev) => (prev ? { ...prev, [field]: value } : prev));
@@ -358,11 +429,11 @@ export default function App() {
 
   const handleBriefResetField = useCallback(
     (field: keyof EditableBriefState) => {
-      if (!analysis) return;
-      const generated = briefStateFromAnalysis(analysis);
+      if (!analysis || !engineBundle) return;
+      const generated = engineBundle.briefStateFromAnalysis(analysis);
       setBriefState((prev) => (prev ? { ...prev, [field]: generated[field] } : prev));
     },
-    [analysis],
+    [analysis, engineBundle],
   );
 
   const handleToggleChecklist = useCallback((id: string) => {
@@ -456,30 +527,30 @@ export default function App() {
   );
 
   const requirementCards = useMemo(
-    () => (analysis ? buildRequirementCards(analysis.findings) : []),
-    [analysis],
+    () => (analysis && engineBundle ? engineBundle.buildRequirementCards(analysis.findings) : []),
+    [analysis, engineBundle],
   );
 
   const readinessReport = useMemo(
-    () => (analysis ? buildReadinessReport(analysis.findings) : null),
-    [analysis],
+    () => (analysis && engineBundle ? engineBundle.buildReadinessReport(analysis.findings) : null),
+    [analysis, engineBundle],
   );
 
   const activeBriefState = useMemo(() => {
     if (briefState) return briefState;
-    if (analysis) return briefStateFromAnalysis(analysis);
+    if (analysis && engineBundle) return engineBundle.briefStateFromAnalysis(analysis);
     return null;
-  }, [analysis, briefState]);
+  }, [analysis, briefState, engineBundle]);
 
   const fullMarkdown = useMemo(() => {
-    if (!analysis || !activeBriefState) return '';
-    return exportFullMarkdown(analysis, activeBriefState, checklist, questions);
-  }, [analysis, activeBriefState, checklist, questions]);
+    if (!analysis || !activeBriefState || !engineBundle) return '';
+    return engineBundle.exportFullMarkdown(analysis, activeBriefState, checklist, questions);
+  }, [analysis, activeBriefState, checklist, questions, engineBundle]);
 
   const fullPlainText = useMemo(() => {
-    if (!analysis || !activeBriefState) return '';
-    return exportFullPlainText(analysis, activeBriefState, checklist, questions);
-  }, [analysis, activeBriefState, checklist, questions]);
+    if (!analysis || !activeBriefState || !engineBundle) return '';
+    return engineBundle.exportFullPlainText(analysis, activeBriefState, checklist, questions);
+  }, [analysis, activeBriefState, checklist, questions, engineBundle]);
 
   const activeFindingId = hoveredFindingId ?? selectedFindingId;
   const activeFinding = useMemo(
@@ -516,16 +587,23 @@ export default function App() {
         onLogoClick={() => {
           if (analysis) requestClear();
         }}
+        privacySnapshot={privacySnapshot}
       />
 
       <main className="flex-1 mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8">
         {!analysis || !activeBriefState ? (
           <div className="space-y-8">
-            <EmptyState />
+            <EmptyState
+              onTryDemoSample={() => {
+                const demoSample = SAMPLE_REQUESTS[1] ?? SAMPLE_REQUESTS[0];
+                if (demoSample) handleSelectSample(demoSample.text, demoSample.title);
+              }}
+            />
             <InputPanel
               value={rawInput}
               onChange={(next) => {
                 setRawInput(next);
+                if (next.length > 0) sharedPrivacyMonitor.markActivityStarted();
                 if (validationError) setValidationError(null);
               }}
               onReview={() => void commitAnalysis(rawInput)}
@@ -589,6 +667,10 @@ export default function App() {
               onChangeTone={setMessageTone}
               onToggleAsked={handleToggleAsked}
               onEditQuestion={handleEditQuestion}
+              viewMode={viewMode}
+              onChangeViewMode={setViewMode}
+              focusedQuestionId={focusedQuestionId}
+              onAskMissingFinding={handleAskMissingFinding}
             />
           </Suspense>
         )}
@@ -636,24 +718,28 @@ export default function App() {
         {shortcutsOpen && (
           <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
         )}
-        <CommandPalette
-          open={paletteOpen}
-          onOpenChange={setPaletteOpen}
-          hasAnalysis={Boolean(analysis)}
-          theme={theme}
-          skipRevealAnimation={skipAnimation}
-          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-          onToggleSkipAnimation={() => setSkipAnimation((v) => !v)}
-          onLoadSample={handleSelectSample}
-          onSwitchTab={setActiveTab}
-          onRerun={() => requestRerun()}
-          onCopyAll={() => void handleCopyAll()}
-          onExportMd={handleExportMd}
-          onExportTxt={handleExportTxt}
-          onPrint={() => window.print()}
-          onClear={requestClear}
-          onOpenShortcuts={() => setShortcutsOpen(true)}
-        />
+        {paletteOpen && (
+          <CommandPalette
+            open={paletteOpen}
+            onOpenChange={setPaletteOpen}
+            hasAnalysis={Boolean(analysis)}
+            theme={theme}
+            skipRevealAnimation={skipAnimation}
+            onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+            onToggleSkipAnimation={() => setSkipAnimation((v) => !v)}
+            onLoadSample={handleSelectSample}
+            onSwitchTab={setActiveTab}
+            onRerun={() => requestRerun()}
+            onCopyAll={() => void handleCopyAll()}
+            onExportMd={handleExportMd}
+            onExportTxt={handleExportTxt}
+            onPrint={() => window.print()}
+            onClear={requestClear}
+            onOpenShortcuts={() => setShortcutsOpen(true)}
+            onToggleViewMode={() => setViewMode((v) => (v === 'wrote' ? 'settled' : 'wrote'))}
+            viewMode={viewMode}
+          />
+        )}
       </Suspense>
       <ConfirmModal
         open={pendingAction !== null}

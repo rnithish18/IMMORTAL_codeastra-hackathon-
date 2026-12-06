@@ -36,6 +36,8 @@ interface CommandPaletteProps {
   onPrint: () => void;
   onClear: () => void;
   onOpenShortcuts: () => void;
+  onToggleViewMode?: () => void;
+  viewMode?: 'wrote' | 'settled';
 }
 
 export function CommandPalette({
@@ -55,13 +57,12 @@ export function CommandPalette({
   onPrint,
   onClear,
   onOpenShortcuts,
+  onToggleViewMode,
+  viewMode = 'wrote',
 }: CommandPaletteProps) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        onOpenChange(!open);
-      } else if (e.key === 'Escape' && open) {
+      if (e.key === 'Escape' && open) {
         onOpenChange(false);
       }
     };
@@ -146,6 +147,17 @@ export function CommandPalette({
                   <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Switch to Confirmation Sheet tab
                 </Command.Item>
+                {onToggleViewMode && (
+                  <Command.Item
+                    onSelect={() => runAndClose(onToggleViewMode)}
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-desk-ink aria-selected:bg-brand-soft aria-selected:text-brand"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    {viewMode === 'wrote'
+                      ? "Show What's settled view (F)"
+                      : 'Show What they wrote view (F)'}
+                  </Command.Item>
+                )}
                 <Command.Item
                   onSelect={() => runAndClose(onRerun)}
                   className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-desk-ink aria-selected:bg-brand-soft aria-selected:text-brand"

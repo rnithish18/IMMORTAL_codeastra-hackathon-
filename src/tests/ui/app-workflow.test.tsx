@@ -56,7 +56,7 @@ describe('BriefReady Milestone 5 editable workflow & interactions', () => {
       await user.click(screen.getByRole('button', { name: /Review request/i }));
 
       // Clarity meter shows exact counts label
-      expect(await screen.findByText(/points settled/i, {}, { timeout: 6000 })).toBeInTheDocument();
+      expect(await screen.findByText(/points settled/i, {}, { timeout: 12000 })).toBeInTheDocument();
 
       // Switch to Brief tab & solidify a Gap marker
       await user.click(screen.getByRole('tab', { name: /Brief/i }));

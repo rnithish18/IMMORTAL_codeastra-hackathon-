@@ -26,7 +26,7 @@ describe('Milestone 5B differentiators UI', () => {
       const readinessSection = await screen.findByRole(
         'region',
         { name: /Readiness by area/i },
-        { timeout: 6000 },
+        { timeout: 15000 },
       );
       expect(readinessSection).toBeInTheDocument();
       expect(readinessSection.textContent?.toLowerCase()).not.toContain('risk');

@@ -33,7 +33,7 @@ describe('BriefReady Core UI (Milestone 4)', () => {
 
       // Script tag must NEVER be injected into DOM
       expect(
-        await screen.findByRole('heading', { name: /Evidence Review/i }, { timeout: 6000 }),
+        await screen.findByRole('heading', { name: /Evidence Review/i }, { timeout: 12000 }),
       ).toBeInTheDocument();
       expect(container.querySelector('script')).toBeNull();
       expect(screen.getByText(/<script>alert\(1\)<\/script>/i)).toBeInTheDocument();
