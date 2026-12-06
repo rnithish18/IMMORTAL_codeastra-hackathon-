@@ -362,5 +362,138 @@
     "priority": 1,
     "group": "scope-clarity",
     "questionHint": "which exact deliverables or actions you want prioritized first"
+  },
+  {
+    "term": "jaldi se",
+    "reason": "Hinglish urgency ('jaldi se' / quickly) with no target delivery date or schedule.",
+    "priority": 1,
+    "group": "deadline",
+    "questionHint": "what exact date or week you need this delivered by"
+  },
+  {
+    "term": "jaldi",
+    "reason": "Hinglish urgency ('jaldi' / quickly) with no concrete target date.",
+    "priority": 1,
+    "group": "deadline",
+    "questionHint": "what specific calendar date you need launch or delivery by"
+  },
+  {
+    "term": "turant",
+    "reason": "Hinglish urgency ('turant' / right away) without a defined deadline.",
+    "priority": 1,
+    "group": "deadline",
+    "questionHint": "what exact launch date or urgent window applies"
+  },
+  {
+    "term": "fatafat",
+    "reason": "Informal Hinglish urgency ('fatafat') with no confirmed target date.",
+    "priority": 1,
+    "group": "deadline",
+    "questionHint": "what target delivery date you are aiming for"
+  },
+  {
+    "term": "thoda",
+    "reason": "Vague Hinglish qualifier ('thoda' / a little) without measurable bounds or quantity.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "what exact quantity, count, or degree you want here"
+  },
+  {
+    "term": "kuch",
+    "reason": "Indefinite Hinglish phrasing ('kuch' / some or something) leaving scope unspecified.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "which specific features, pages, or items should be included"
+  },
+  {
+    "term": "simple sa",
+    "reason": "Vague Hinglish scope/design modifier ('simple sa') without exact features or exclusions.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "which exact features are required vs left out to keep it simple"
+  },
+  {
+    "term": "basic sa",
+    "reason": "Unclear Hinglish scope modifier ('basic sa') without specifying minimum required features.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "which minimum pages or features must be included in v1"
+  },
+  {
+    "term": "mast",
+    "reason": "Subjective Hinglish quality adjective ('mast') with no concrete visual style or examples.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "which visual references or websites match the style you want"
+  },
+  {
+    "term": "ekdum",
+    "reason": "Subjective Hinglish intensifier ('ekdum') without measurable visual or quality criteria.",
+    "priority": 2,
+    "group": "design-style",
+    "questionHint": "what exact visual or performance benchmark you have in mind"
+  },
+  {
+    "term": "waisa hi",
+    "reason": "Comparative Hinglish reference ('waisa hi' / like that) without specifying which exact features apply.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "which exact parts of that example you want vs want left out"
+  },
+  {
+    "term": "kaafi",
+    "reason": "Unclear Hinglish quantifier ('kaafi' / enough or quite) without a defined limit or amount.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "what exact count, budget ceiling, or scope size you mean"
+  },
+  {
+    "term": "cheap and best",
+    "reason": "Conflicting price-vs-quality expectation ('cheap and best') with no budget ceiling or quality priority.",
+    "priority": 1,
+    "group": "budget",
+    "questionHint": "what budget range is firm and which features matter most if we prioritize"
+  },
+  {
+    "term": "seekiram",
+    "reason": "Tanglish urgency ('seekiram' / soon) without a specific calendar deadline.",
+    "priority": 1,
+    "group": "deadline",
+    "questionHint": "what specific calendar date you need the first version live"
+  },
+  {
+    "term": "konjam",
+    "reason": "Vague Tanglish quantifier ('konjam' / a little) with no measurable scope or limit.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "what exact amount, scope, or examples you have in mind"
+  },
+  {
+    "term": "romba simple",
+    "reason": "Subjective Tanglish scope modifier ('romba simple' / very simple) without listing included vs excluded features.",
+    "priority": 2,
+    "group": "scope-clarity",
+    "questionHint": "which exact pages and actions need to stay included"
+  },
+  {
+    "term": "nalla",
+    "reason": "Subjective Tanglish quality adjective ('nalla' / good) with no visual references or measurable targets.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "which 2-3 reference links match the look you want"
+  },
+  {
+    "term": "vera level",
+    "reason": "Subjective Tanglish quality phrase ('vera level') with no concrete visual style or feature criteria.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "what visual design or interactive details you expect"
+  },
+  {
+    "term": "athu mathiri",
+    "reason": "Comparative Tanglish reference ('athu mathiri' / like that) without naming specific features or visual elements.",
+    "priority": 3,
+    "group": "design-style",
+    "questionHint": "which exact flows from that reference should be built"
   }
 ]

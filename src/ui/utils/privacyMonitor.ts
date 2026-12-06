@@ -19,6 +19,7 @@ export class PrivacyMonitor {
   private listeners = new Set<PrivacyListener>();
   private observer: PerformanceObserver | null = null;
   private teardownHooks: (() => void) | null = null;
+  private attached = false;
 
   getSnapshot(): PrivacySnapshot {
     return {
@@ -53,6 +54,43 @@ export class PrivacyMonitor {
     this.emit();
   }
 
+  private attachPerformanceObserver(): void {
+    if (!this.attached || this.observer || typeof PerformanceObserver === 'undefined' || typeof window === 'undefined') {
+      return;
+    }
+    try {
+      const observer = new PerformanceObserver((list) => {
+        if (!this.active) return;
+        for (const entry of list.getEntries()) {
+          const res = entry as PerformanceResourceTiming;
+          if (res.startTime < this.activeSincePerf) continue;
+          if (res.initiatorType === 'fetch' || res.initiatorType === 'xmlhttprequest') continue;
+          if (isLocalBlobOrDataUrl(res.name)) continue;
+          try {
+            const parsed = new URL(res.name, window.location.origin);
+            const isOwnStaticChunk =
+              parsed.origin === window.location.origin &&
+              !parsed.search &&
+              ((parsed.pathname.startsWith('/assets/') && res.initiatorType === 'script') ||
+                parsed.pathname === '/manifest.webmanifest' ||
+                parsed.pathname === '/sw.js' ||
+                parsed.pathname.startsWith('/workbox-'));
+            if (isOwnStaticChunk) {
+              continue;
+            }
+          } catch {
+            // Keep non-URL entries visible
+          }
+          this.recordRequest(res.name);
+        }
+      });
+      observer.observe({ type: 'resource', buffered: false });
+      this.observer = observer;
+    } catch {
+      // Ignore browsers that reject resource observer options
+    }
+  }
+
   markActivityStarted(): void {
     if (!this.active) {
       this.active = true;
@@ -60,6 +98,7 @@ export class PrivacyMonitor {
         typeof performance !== 'undefined' && typeof performance.now === 'function'
           ? performance.now()
           : 0;
+      this.attachPerformanceObserver();
       this.emit();
     }
   }
@@ -73,10 +112,10 @@ export class PrivacyMonitor {
   attach(): () => void {
     if (typeof window === 'undefined') return () => {};
     if (this.teardownHooks) return this.teardownHooks;
+    this.attached = true;
 
     const cleanups: Array<() => void> = [];
 
-    // 1. Instrument fetch
     const origFetch = typeof window.fetch === 'function' ? window.fetch.bind(window) : null;
     if (origFetch) {
       const wrappedFetch: typeof window.fetch = (input, init) => {
@@ -97,11 +136,10 @@ export class PrivacyMonitor {
           window.fetch = origFetch;
         });
       } catch {
-        // Ignore read-only window.fetch in locked-down test sandboxes
+        // Ignore locked window.fetch
       }
     }
 
-    // 2. Instrument XMLHttpRequest.open
     if (typeof XMLHttpRequest !== 'undefined' && XMLHttpRequest.prototype) {
       const origOpen = XMLHttpRequest.prototype.open;
       const recordXhr = (rawUrl: string) => this.recordRequest(rawUrl);
@@ -124,46 +162,14 @@ export class PrivacyMonitor {
       }
     }
 
-    // 3. PerformanceObserver for resource timing (images, beacons, stylesheets, scripts triggered after paste)
-    if (typeof PerformanceObserver !== 'undefined') {
-      try {
-        const observer = new PerformanceObserver((list) => {
-          if (!this.active) return;
-          for (const entry of list.getEntries()) {
-            const res = entry as PerformanceResourceTiming;
-            if (res.startTime < this.activeSincePerf) continue;
-            // Exclude fetch/xhr (already counted above to avoid double-counting) and local blobs
-            if (res.initiatorType === 'fetch' || res.initiatorType === 'xmlhttprequest') continue;
-            // Exclude own-origin lazy JS chunks if preloaded/cached before analysis
-            if (isLocalBlobOrDataUrl(res.name)) continue;
-            try {
-              const parsed = new URL(res.name, window.location.origin);
-              if (
-                parsed.origin === window.location.origin &&
-                parsed.pathname.startsWith('/assets/') &&
-                !parsed.search &&
-                res.initiatorType === 'script'
-              ) {
-                continue;
-              }
-            } catch {
-              // Keep non-URL names visible
-            }
-            this.recordRequest(res.name);
-          }
-        });
-        observer.observe({ type: 'resource', buffered: false });
-        this.observer = observer;
-        cleanups.push(() => {
-          this.observer?.disconnect();
-          this.observer = null;
-        });
-      } catch {
-        // Ignore browsers that reject resource observer options
-      }
+    if (this.active) {
+      this.attachPerformanceObserver();
     }
 
     this.teardownHooks = () => {
+      this.attached = false;
+      this.observer?.disconnect();
+      this.observer = null;
       for (const fn of cleanups) fn();
       this.teardownHooks = null;
     };

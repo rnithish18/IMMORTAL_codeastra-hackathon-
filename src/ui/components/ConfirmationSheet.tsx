@@ -1,8 +1,12 @@
 import { useState } from 'react';
-import { Download, FileCheck2, Printer } from 'lucide-react';
+import { Download, FileCheck2, Palette, Printer, SlidersHorizontal } from 'lucide-react';
 import {
+  ACCENT_PRESETS,
   buildConfirmationSheet,
+  DEFAULT_BRANDING,
+  exportConfirmationSheetHtml,
   exportConfirmationSheetMarkdown,
+  type ConfirmationBranding,
 } from '../../engine/confirmation';
 import type { Finding, QuestionItem } from '../../engine/types';
 import { CopyButton } from './CopyButton';
@@ -12,6 +16,7 @@ interface ConfirmationSheetProps {
   questions: readonly QuestionItem[];
   onCopied: (msg: string) => void;
   onExportMd: (filename: string, content: string) => void;
+  onExportHtml?: (filename: string, content: string) => void;
 }
 
 export function ConfirmationSheet({
@@ -19,13 +24,19 @@ export function ConfirmationSheet({
   questions,
   onCopied,
   onExportMd,
+  onExportHtml,
 }: ConfirmationSheetProps) {
   const sheet = buildConfirmationSheet(findings, questions);
   const [statuses, setStatuses] = useState<
     Map<string, 'pending' | 'correct' | 'needs-change'>
   >(() => new Map());
+  const [showBranding, setShowBranding] = useState(false);
+  const [branding, setBranding] = useState<ConfirmationBranding>(DEFAULT_BRANDING);
 
+  const activePreset =
+    ACCENT_PRESETS.find((p) => p.id === branding.accentId) ?? ACCENT_PRESETS[0]!;
   const markdown = exportConfirmationSheetMarkdown(sheet, statuses);
+  const htmlExport = exportConfirmationSheetHtml(sheet, branding, statuses);
 
   const toggleStatus = (rowId: string, next: 'correct' | 'needs-change') => {
     setStatuses((prev) => {
@@ -48,12 +59,31 @@ export function ConfirmationSheet({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowBranding((v) => !v)}
+            aria-expanded={showBranding}
+            className="inline-flex items-center gap-1 rounded-lg border border-desk-border bg-desk-surface px-2.5 py-1 text-xs font-medium text-desk-ink hover:bg-desk-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            Customize branding
+          </button>
           <CopyButton
             text={markdown}
             label="Copy sheet"
             onCopied={onCopied}
             ariaLabel="Copy sheet as markdown"
           />
+          {onExportHtml && (
+            <button
+              type="button"
+              onClick={() => onExportHtml('project-confirmation.html', htmlExport)}
+              className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-xs font-semibold text-[var(--on-brand)] hover:bg-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Download .html
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onExportMd('project-confirmation.md', markdown)}
@@ -73,18 +103,130 @@ export function ConfirmationSheet({
         </div>
       </div>
 
+      {/* Optional Branded Export Customization */}
+      {showBranding && (
+        <div
+          aria-label="Confirmation sheet branding settings"
+          className="no-print rounded-xl border border-desk-border bg-desk-paper p-4 space-y-3"
+        >
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="brand-studio-name" className="block text-[11px] font-medium text-desk-secondary">
+                Your name or studio (optional)
+              </label>
+              <input
+                id="brand-studio-name"
+                type="text"
+                value={branding.yourName}
+                onChange={(e) => setBranding((b) => ({ ...b, yourName: e.target.value }))}
+                placeholder="e.g. Studio Kavya"
+                className="mt-1 w-full rounded-lg border border-desk-border bg-desk-surface px-2.5 py-1.5 text-xs text-desk-ink focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              />
+            </div>
+            <div>
+              <label htmlFor="brand-tagline" className="block text-[11px] font-medium text-desk-secondary">
+                Short tagline (optional)
+              </label>
+              <input
+                id="brand-tagline"
+                type="text"
+                value={branding.tagline}
+                onChange={(e) => setBranding((b) => ({ ...b, tagline: e.target.value }))}
+                placeholder="e.g. Web & product engineering"
+                className="mt-1 w-full rounded-lg border border-desk-border bg-desk-surface px-2.5 py-1.5 text-xs text-desk-ink focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              />
+            </div>
+            <div>
+              <label htmlFor="brand-client-name" className="block text-[11px] font-medium text-desk-secondary">
+                Client name (optional)
+              </label>
+              <input
+                id="brand-client-name"
+                type="text"
+                value={branding.clientName}
+                onChange={(e) => setBranding((b) => ({ ...b, clientName: e.target.value }))}
+                placeholder="e.g. Asha Bakery"
+                className="mt-1 w-full rounded-lg border border-desk-border bg-desk-surface px-2.5 py-1.5 text-xs text-desk-ink focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              />
+            </div>
+            <div>
+              <label htmlFor="brand-project-name" className="block text-[11px] font-medium text-desk-secondary">
+                Project name (optional)
+              </label>
+              <input
+                id="brand-project-name"
+                type="text"
+                value={branding.projectName}
+                onChange={(e) => setBranding((b) => ({ ...b, projectName: e.target.value }))}
+                placeholder="e.g. Bakery Online Store v1"
+                className="mt-1 w-full rounded-lg border border-desk-border bg-desk-surface px-2.5 py-1.5 text-xs text-desk-ink focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-desk-secondary">
+              <Palette className="h-3.5 w-3.5" aria-hidden="true" />
+              Accent color:
+            </span>
+            {ACCENT_PRESETS.map((preset) => {
+              const selected = branding.accentId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={selected}
+                  aria-label={`Accent preset ${preset.label}`}
+                  onClick={() => setBranding((b) => ({ ...b, accentId: preset.id }))}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                    selected
+                      ? 'border-brand bg-desk-surface text-desk-ink ring-1 ring-brand'
+                      : 'border-desk-border bg-desk-surface text-desk-secondary hover:text-desk-ink'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-3 w-3 rounded-full"
+                    style={{ backgroundColor: preset.hex }}
+                  />
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Printable sheet surface */}
       <article
         aria-label="Project confirmation sheet"
+        style={{ borderTopWidth: '4px', borderTopColor: activePreset.hex }}
         className="rounded-2xl border border-desk-border bg-desk-paper p-5 sm:p-6 space-y-6"
       >
         <header className="border-b border-desk-border pb-4">
-          <div className="flex items-center gap-2 text-brand">
+          {(branding.yourName.trim() || branding.tagline.trim()) && (
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-xs">
+              <span className="font-semibold" style={{ color: activePreset.hex }}>
+                {branding.yourName.trim()}
+              </span>
+              <span className="text-desk-secondary">{branding.tagline.trim()}</span>
+            </div>
+          )}
+          <div className="flex items-center gap-2" style={{ color: activePreset.hex }}>
             <FileCheck2 className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             <h2 className="font-display text-2xl font-semibold text-desk-ink">
-              {sheet.title}
+              {branding.projectName.trim()
+                ? `${branding.projectName.trim()} — ${sheet.title}`
+                : sheet.title}
             </h2>
           </div>
+          {(branding.yourName.trim() || branding.clientName.trim()) && (
+            <p className="mt-1 text-xs text-desk-secondary">
+              {branding.yourName.trim() && <>Prepared by {branding.yourName.trim()}</>}
+              {branding.yourName.trim() && branding.clientName.trim() && ' · '}
+              {branding.clientName.trim() && <>Client: {branding.clientName.trim()}</>}
+            </p>
+          )}
           <p className="mt-1 text-xs text-desk-secondary">
             Please verify what we captured from your message and answer the open decisions below.
           </p>
@@ -179,10 +321,7 @@ export function ConfirmationSheet({
                     <span className="flex-1 min-w-[180px] border-b border-dashed border-desk-border pb-1">
                       Answer:
                     </span>
-                    <label className="inline-flex items-center gap-1.5 cursor-pointer text-desk-secondary">
-                      <input type="checkbox" className="h-3.5 w-3.5" />
-                      <span>I&apos;ll answer by message</span>
-                    </label>
+                    <span className="font-mono">[ ] I&apos;ll answer by message</span>
                   </div>
                 </li>
               ))}
@@ -190,17 +329,21 @@ export function ConfirmationSheet({
           )}
         </section>
 
-        {/* Footer sign-off */}
+        {/* Sign-off + mandatory disclaimer */}
         <footer className="border-t border-desk-border pt-4 space-y-3 text-xs text-desk-secondary">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <p className="border-b border-dashed border-desk-border pb-1">
-              Prepared by: _____________________ · Date: __________
-            </p>
-            <p className="border-b border-dashed border-desk-border pb-1">
-              Client name: _____________________ · Date: __________
-            </p>
+            <div>
+              <span className="font-medium text-desk-ink">Prepared by:</span>{' '}
+              {branding.yourName.trim() || '______________________'} · Date: __________
+            </div>
+            <div>
+              <span className="font-medium text-desk-ink">Client name:</span>{' '}
+              {branding.clientName.trim() || '______________________'} · Date: __________
+            </div>
           </div>
-          <p className="font-medium text-desk-ink">{sheet.disclaimer}</p>
+          <p className="rounded-lg bg-desk-muted/70 px-3 py-2 text-[11px] font-medium text-desk-ink">
+            {sheet.disclaimer}
+          </p>
         </footer>
       </article>
     </div>

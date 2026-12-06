@@ -142,6 +142,7 @@ export default function App() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [updateReady, setUpdateReady] = useState<(() => Promise<void>) | null>(null);
 
   const deskGridRef = useRef<HTMLDivElement | null>(null);
   const markRefs = useRef<Map<string, HTMLElement>>(new Map());
@@ -194,6 +195,31 @@ export default function App() {
       unsub();
       detach();
     };
+  }, []);
+
+  // Register installable offline Service Worker (prompt update only, deferred after initial paint)
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      import.meta.env.VITEST ||
+      !('serviceWorker' in navigator)
+    ) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void import('virtual:pwa-register')
+        .then(({ registerSW }) => {
+          const updateSW = registerSW({
+            onNeedRefresh() {
+              setUpdateReady(() => () => updateSW(true));
+            },
+          });
+        })
+        .catch(() => {
+          // Ignore environments without SW registration
+        });
+    }, 3500);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Global keyboard shortcuts (Ctrl/Cmd+K palette, '?' shortcuts, 'F' Fog/Fact lens)
@@ -766,6 +792,29 @@ export default function App() {
         }}
       />
       <Toast message={toast} onDismiss={() => setToast(null)} />
+      {updateReady && (
+        <div
+          role="status"
+          className="no-print fixed bottom-16 right-4 sm:bottom-4 z-50 flex items-center gap-3 rounded-xl border border-brand bg-desk-surface px-4 py-2.5 text-xs text-desk-ink desk-shadow"
+        >
+          <span>A newer offline version of BriefReady is ready.</span>
+          <button
+            type="button"
+            onClick={() => void updateReady()}
+            className="rounded-lg bg-brand px-2.5 py-1 font-semibold text-[var(--on-brand)] hover:bg-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            Refresh
+          </button>
+          <button
+            type="button"
+            onClick={() => setUpdateReady(null)}
+            aria-label="Dismiss update prompt"
+            className="rounded border border-desk-border px-2 py-1 text-desk-secondary hover:bg-desk-muted"
+          >
+            Later
+          </button>
+        </div>
+      )}
     </div>
   );
 }

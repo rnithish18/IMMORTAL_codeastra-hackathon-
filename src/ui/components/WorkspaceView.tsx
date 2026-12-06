@@ -439,6 +439,10 @@ export function WorkspaceView({
                     onDownloadFile(filename, content, 'text/markdown;charset=utf-8');
                     onShowToast(`Exported ${filename}`);
                   }}
+                  onExportHtml={(filename, content) => {
+                    onDownloadFile(filename, content, 'text/html;charset=utf-8');
+                    onShowToast(`Downloaded ${filename}`);
+                  }}
                 />
               </div>
             )}

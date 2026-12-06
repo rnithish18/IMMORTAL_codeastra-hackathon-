@@ -19,7 +19,7 @@ const RELATIVE_BOUNDED_RES = [
 
 const EXTERNAL_EVENT_PREFIX_RE = /\b(?:when|before|after|since|until)\s+[a-z][a-z\s]{1,28}\b(?:start|starts|started|begin|begins|commence|commences|open|opens|end|ends|finish|finishes)\s*$/i;
 
-const URGENCY_RE = /\b(?:as soon as possible|as early as possible|at the earliest|right away|asap|urgent|urgently|immediately|quickly|soon|yesterday)\b/gi;
+const URGENCY_RE = /\b(?:as soon as possible bro|asap bro|as soon as possible|as early as possible|at the earliest|right away|asap|urgent|urgently|immediately|quickly|soon|yesterday)\b/gi;
 
 export function detectDates(
   norm: NormalizedInput,

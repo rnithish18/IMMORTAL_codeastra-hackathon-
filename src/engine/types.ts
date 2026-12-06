@@ -160,6 +160,7 @@ export interface SampleRequest {
   id: string;
   title: string;
   chipLabel: string;
-  channel: 'WhatsApp' | 'Email' | 'Chat' | 'Brief';
+  channel: 'WhatsApp' | 'Email' | 'Chat' | 'Brief' | 'Voice note';
+  whatToNotice: string;
   text: string;
 }

@@ -25,6 +25,7 @@ const COMBINED_VAGUE_RE = new RegExp(
 );
 
 const GREETING_SKIP_RE = /^(?:morning|afternoon|evening|night|day|regards|wishes|luck|regards,)/i;
+const JAISE_COMPARISON_RE = /\bjaise\s+[a-z0-9][a-z0-9.-]{1,28}(?:\s+(?:site|app|website|store))?\b/gi;
 
 function isValidBoundary(text: string, start: number, end: number): boolean {
   const before = text[start - 1] ?? '';
@@ -43,6 +44,26 @@ export function detectVagueTerms(
   const coveredRaw: SpanLike[] = [...alreadyFlaggedUnclearRawSpans];
 
   for (const seg of segments) {
+    // Dynamic Hinglish comparative pattern: "jaise Amazon", "jaise Flipkart", etc.
+    JAISE_COMPARISON_RE.lastIndex = 0;
+    let jm: RegExpExecArray | null;
+    while ((jm = JAISE_COMPARISON_RE.exec(seg.cleanText)) !== null) {
+      const cleanStart = seg.cleanStart + jm.index;
+      const cleanEnd = cleanStart + jm[0].length;
+      const f = createFindingFromClean(norm, cleanStart, cleanEnd, {
+        label: 'unclear',
+        category: 'vague-term',
+        topic: 'design-style',
+        reason: `Comparative Hinglish reference ("${jm[0]}") without stating exact required features or design specifics.`,
+        detectorId: 'vague:jaise',
+        priority: 3,
+      });
+      if (f && f.start !== undefined && f.end !== undefined && !overlapsAny(f.start, f.end, coveredRaw)) {
+        findings.push(f);
+        coveredRaw.push({ start: f.start, end: f.end });
+      }
+    }
+
     COMBINED_VAGUE_RE.lastIndex = 0;
     let m: RegExpExecArray | null;
     while ((m = COMBINED_VAGUE_RE.exec(seg.cleanText)) !== null) {
