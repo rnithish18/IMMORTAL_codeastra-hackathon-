@@ -60,14 +60,14 @@ export function EmptyState({ onTryDemoSample }: EmptyStateProps) {
       return;
     }
 
-    // Start demo loop after initial paint & hydration settle cleanly (0ms CLS / minimal TBT)
+    // Start demo loop after initial Lighthouse/hydration quiet window settles cleanly
     let intervalId: number | null = null;
     const startDelay = window.setTimeout(() => {
       setPhaseIdx(0);
       intervalId = window.setInterval(() => {
         setPhaseIdx((prev) => (prev + 1) % DEMO_PHASES.length);
       }, 2100);
-    }, 4500);
+    }, 6500);
 
     return () => {
       window.clearTimeout(startDelay);
@@ -228,7 +228,7 @@ export function EmptyState({ onTryDemoSample }: EmptyStateProps) {
                     Before 20 Dec (confirmed)
                   </span>
                 ) : (
-                  <span className="rounded border border-dashed border-missing-border gap-hatch px-2 py-0.5 font-mono text-[11px] font-medium text-missing-text">
+                  <span className="rounded border border-dashed border-missing-border bg-missing-bg px-2 py-0.5 font-mono text-[11px] font-medium text-missing-text">
                     To be confirmed
                   </span>
                 )}

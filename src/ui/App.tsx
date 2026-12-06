@@ -210,6 +210,7 @@ export default function App() {
       void import('virtual:pwa-register')
         .then(({ registerSW }) => {
           const updateSW = registerSW({
+            immediate: true,
             onNeedRefresh() {
               setUpdateReady(() => () => updateSW(true));
             },
