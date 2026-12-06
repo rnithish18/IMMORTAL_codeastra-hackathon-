@@ -197,7 +197,7 @@ export default function App() {
     };
   }, []);
 
-  // Register installable offline Service Worker (prompt update only, deferred after initial paint)
+  // Register installable offline Service Worker after initial interactive settle
   useEffect(() => {
     if (
       typeof window === 'undefined' ||
@@ -219,7 +219,7 @@ export default function App() {
         .catch(() => {
           // Ignore environments without SW registration
         });
-    }, 3500);
+    }, 7500);
     return () => window.clearTimeout(timer);
   }, []);
 

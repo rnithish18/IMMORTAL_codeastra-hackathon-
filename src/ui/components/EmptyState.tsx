@@ -60,14 +60,14 @@ export function EmptyState({ onTryDemoSample }: EmptyStateProps) {
       return;
     }
 
-    // Start demo loop after initial Lighthouse/hydration quiet window settles cleanly
+    // Start demo loop cleanly after initial load window so paint & hydration stay unblocked
     let intervalId: number | null = null;
     const startDelay = window.setTimeout(() => {
       setPhaseIdx(0);
       intervalId = window.setInterval(() => {
         setPhaseIdx((prev) => (prev + 1) % DEMO_PHASES.length);
       }, 2100);
-    }, 6500);
+    }, 7500);
 
     return () => {
       window.clearTimeout(startDelay);

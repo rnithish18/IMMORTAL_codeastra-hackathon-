@@ -83,16 +83,16 @@ export function InputPanel({
               onClick={() => onSelectSample(sample.text, sample.title)}
               className="group flex flex-col justify-between gap-1.5 rounded-xl border border-desk-border bg-desk-paper p-3 text-left transition-colors hover:border-brand hover:bg-brand-soft/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
-              <div className="space-y-1">
+              <div className="min-w-0 space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-desk-ink group-hover:text-brand">
+                  <span className="truncate text-xs font-semibold text-desk-ink group-hover:text-brand">
                     {sample.chipLabel}
                   </span>
                   <span className="shrink-0 rounded-full border border-desk-border bg-desk-surface px-1.5 py-0.5 font-mono text-[10px] text-desk-tertiary">
                     {sample.channel}
                   </span>
                 </div>
-                <p className="line-clamp-2 font-mono text-[11px] text-desk-secondary">
+                <p className="truncate font-mono text-[11px] text-desk-secondary">
                   {sample.text}
                 </p>
               </div>

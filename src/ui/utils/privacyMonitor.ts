@@ -31,7 +31,6 @@ export class PrivacyMonitor {
 
   subscribe(listener: PrivacyListener): () => void {
     this.listeners.add(listener);
-    listener(this.getSnapshot());
     return () => {
       this.listeners.delete(listener);
     };
