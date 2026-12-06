@@ -19,7 +19,7 @@ import { InputPanel } from './components/InputPanel';
 import type { OriginalViewMode } from './components/OriginalPane';
 import { type RequirementTracking } from './components/RequirementCards';
 import { type LabelFilter } from './components/ReviewTable';
-import { Toast } from './components/Toast';
+import { Toast, type ToastItem } from './components/Toast';
 import type { WorkspaceTab } from './components/WorkspaceView';
 import { copyTextWithFallback } from './utils/clipboard';
 import { sharedPrivacyMonitor, type PrivacySnapshot } from './utils/privacyMonitor';
@@ -141,7 +141,7 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [updateReady, setUpdateReady] = useState<(() => Promise<void>) | null>(null);
 
   const deskGridRef = useRef<HTMLDivElement | null>(null);
@@ -151,6 +151,8 @@ export default function App() {
   const revealTimerRef = useRef<number | null>(null);
   const focusTimerRef = useRef<number | null>(null);
   const jumpTimerRef = useRef<number | null>(null);
+  const toastTimersRef = useRef<Map<number, number>>(new Map());
+  const nextToastIdRef = useRef(1);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -178,15 +180,37 @@ export default function App() {
     }
   }, [skipAnimation]);
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
+  const dismissToast = useCallback((id: number) => {
+    const t = toastTimersRef.current.get(id);
+    if (t !== undefined) {
+      window.clearTimeout(t);
+      toastTimersRef.current.delete(id);
+    }
+    setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
+  const showToast = useCallback(
+    (msg: string) => {
+      const id = nextToastIdRef.current++;
+      setToasts((prev) => [...prev.slice(-2), { id, message: msg }]);
+      const t = window.setTimeout(() => {
+        toastTimersRef.current.delete(id);
+        setToasts((prev) => prev.filter((item) => item.id !== id));
+      }, 2800);
+      toastTimersRef.current.set(id, t);
+    },
+    [],
+  );
+
   useEffect(() => {
-    if (!toast) return;
-    const t = window.setTimeout(() => setToast(null), 2800);
-    return () => window.clearTimeout(t);
-  }, [toast]);
+    const timers = toastTimersRef.current;
+    return () => {
+      for (const t of timers.values()) {
+        window.clearTimeout(t);
+      }
+      timers.clear();
+    };
+  }, []);
 
   useEffect(() => {
     const detach = sharedPrivacyMonitor.attach();
@@ -792,7 +816,7 @@ export default function App() {
           }
         }}
       />
-      <Toast message={toast} onDismiss={() => setToast(null)} />
+      <Toast toasts={toasts} onDismiss={dismissToast} />
       {updateReady && (
         <div
           role="status"

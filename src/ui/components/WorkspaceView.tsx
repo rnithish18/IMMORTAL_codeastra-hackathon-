@@ -396,6 +396,10 @@ export function WorkspaceView({
                   onChangeField={onBriefChange}
                   onResetField={onBriefResetField}
                   onCopied={onShowToast}
+                  p1Total={questions.filter((q) => q.priority === 1).length}
+                  p1AskedCount={
+                    questions.filter((q) => q.priority === 1 && askedIds.has(q.id)).length
+                  }
                 />
               </div>
             )}

@@ -37,7 +37,7 @@ export function CopyButton({
       type="button"
       onClick={() => void handleCopy()}
       aria-label={ariaLabel ?? label}
-      className={`inline-flex items-center gap-1.5 rounded-lg border font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${padding} ${
+      className={`inline-flex items-center gap-1.5 rounded-lg border font-medium transition-all duration-100 active:scale-[0.985] motion-reduce:transform-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${padding} ${
         copied
           ? 'border-confirmed-border bg-confirmed-bg text-confirmed-text'
           : 'border-desk-border bg-desk-surface text-desk-secondary hover:bg-desk-muted hover:text-desk-ink'
