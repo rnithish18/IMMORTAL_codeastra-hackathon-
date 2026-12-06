@@ -14,7 +14,7 @@ const LAKH_OR_K_STANDALONE_RE = /\b\d[\d,]*(?:\.\d+)?\s*(?:k|lakh|lakhs|cr|crore
 const PLATFORM_RE = /\b(?:(?:in|on|using|with|via|built with|built on)\s+)?(wordpress|shopify|woocommerce|webflow|wix|squarespace|react native|next\.js|nextjs|react|vue\.js|vuejs|vue|angular|svelte|flutter|swift|kotlin|laravel|django|node\.js|nodejs|firebase|supabase|postgresql|postgres|mongodb|android only|ios only|android and ios|ios and android|android|ios|desktop only|mobile first|mobile-first|pwa|tailwind(?:\s+css)?)\b/gi;
 
 // Quantities
-const QUANTITY_RE = /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|single)\s+(pages?|screens?|sections?|languages?|products?|items?|categories|roles?|revisions?|rounds(?:\s+of\s+changes)?)\b/gi;
+const QUANTITY_RE = /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|single)\s+(pages?|screens?|sections?|languages?|products?|items?|categories|roles?|revisions?|rounds(?:\s+of\s+(?:changes|revisions|edits|feedback))?)\b/gi;
 const HYPHEN_QTY_RE = /\b(one-page|single-page|multi-page|multipage|5-page|\d+-page|\d+-screen)\b/gi;
 
 // Exclusions

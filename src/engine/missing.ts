@@ -19,7 +19,47 @@ const HOSTING_RE = /\b(?:host(?:ing)?|domain|deploy(?:ment)?|server|godaddy|name
 const APPROVER_RE = /\b(?:approv(?:e|al)|sign[- ]?off|final say|decision[- ]?maker)\b/i;
 const AUDIENCE_RE = /\b(?:for\s+(?:students|customers|clients|patients|kids|children|parents|teams|businesses|b2b|b2c|shoppers|buyers|members|employees|doctors|teachers|tourists|locals|beginners|startups|diners|guests)|target\s+audience|audience\s+is|users\s+are)\b/i;
 const DESIGN_REF_RE = /\b(?:figma|dribbble|behance|brand\s+(?:guide|kit|colors|colours|guidelines)|color\s+palette|colour\s+palette|like\s+https?:\/\/|like\s+[a-z0-9-]+\.[a-z]{2,}|like\s+[a-z]+\s*(?:website|site|app)|something like\s+[a-z0-9.-]+|similar to\s+[a-z0-9.-]+|reference\s+(?:site|link|url)|inspiration)\b/i;
-const SUPPORT_RE = /\b(?:maintenance|post[- ]?launch|support|retainer|ongoing updates|monthly updates|bug fixes)\b/i;
+const NON_SUPPORT_CUES_RE = /\b(?:maintenance|post[- ]?launch|retainer|ongoing updates|monthly updates|bug fixes)\b/i;
+const FEATURE_SUPPORT_PREFIX_RE = /\b(?:multi[- ]?language|language|languages|browser|browsers|device|devices|mobile|desktop|tablet|rtl|ltr|api|payment|payments|upi|stripe|razorpay|chat|whatsapp|email|sms|file|files|image|images|video|videos|audio|pdf|csv|export|import|dark[- ]?mode|offline|pwa|seo|unicode|emoji|accessibility|screen[- ]?reader|voice|hindi|tamil|english|regional|format|webhook|webhooks)\s+$/i;
+
+function countExplicitPageNames(text: string): number {
+  const names = new Set<string>();
+  PAGE_NAMES_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = PAGE_NAMES_RE.exec(text)) !== null) {
+    const word = m[0].toLowerCase();
+    const after = text.slice(m.index + m[0].length);
+    if (word === 'portfolio' && /^\s+(?:web\s*site|website|site|app|project|work)\b/i.test(after)) {
+      continue;
+    }
+    if (
+      (word === 'contact' || word === 'contact us') &&
+      /^\s+(?:form|button|widget|modal|popup|info|details|number|email|link|section)\b/i.test(after)
+    ) {
+      continue;
+    }
+    if (word === 'menu' && /^\s+(?:bar|item|items|icon|button|dropdown)\b/i.test(after)) {
+      continue;
+    }
+    names.add(word);
+  }
+  return names.size;
+}
+
+function hasPostLaunchSupportCue(text: string): boolean {
+  if (NON_SUPPORT_CUES_RE.test(text)) {
+    return true;
+  }
+  const supportRe = /\bsupport\b/gi;
+  let m: RegExpExecArray | null;
+  while ((m = supportRe.exec(text)) !== null) {
+    const before = text.slice(Math.max(0, m.index - 32), m.index);
+    if (!FEATURE_SUPPORT_PREFIX_RE.test(before)) {
+      return true;
+    }
+  }
+  return false;
+}
 const PAYMENT_RE = /\b(?:advance|milestone|milestones|invoice|invoicing|installment|instalment|payment terms|50%\s*(?:upfront|advance))\b/i;
 
 function getTemplate(id: string): DecisionTemplate {
@@ -63,13 +103,11 @@ export function detectMissingDecisions(
   const hasConfirmedPages = confirmed.some(
     (f) => f.category === 'constraint' && f.topic === 'pages',
   );
-  const pageNameMatches = new Set(
-    [...text.matchAll(PAGE_NAMES_RE)].map((m) => m[0].toLowerCase()),
-  );
+  const explicitPageCount = countExplicitPageNames(text);
   const isSingleLandingPage = confirmed.some(
     (f) => f.category === 'deliverable' && /\blanding page\b/i.test(f.quote ?? ''),
   );
-  if (!hasConfirmedPages && pageNameMatches.size < 2 && !isSingleLandingPage) {
+  if (!hasConfirmedPages && explicitPageCount < 2 && !isSingleLandingPage) {
     missing.push(makeMissingFinding(getTemplate('decision:pages')));
   }
 
@@ -174,7 +212,7 @@ export function detectMissingDecisions(
   }
 
   // 13. Post-launch support / maintenance (Priority 3)
-  if (!SUPPORT_RE.test(text)) {
+  if (!hasPostLaunchSupportCue(text)) {
     missing.push(makeMissingFinding(getTemplate('decision:support')));
   }
 

@@ -71,7 +71,8 @@ export const LABELED_EVAL_CASES: LabeledCase[] = [
     id: 'eval-08-unusual-phrasing',
     style: 'Colloquial indirect phrasing',
     text: 'Planning to put our tuition center online before exams start next month. Parents should check fee dues and timings easily. Keep costs super tight, around twenty thousand rupees.',
-    expectedConfirmed: ['next month'],
+    // Ground truth fix: "before exams start next month" refers to an external event, not a confirmed delivery date
+    expectedConfirmed: [],
     expectedUnclear: ['easily'],
     expectedMissingTopics: ['pages', 'content owner', 'deadline', 'budget', 'done criteria'],
   },

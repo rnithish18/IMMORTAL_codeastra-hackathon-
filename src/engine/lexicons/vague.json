@@ -119,6 +119,13 @@
     "questionHint": "which exact user step needs to be as simple as possible"
   },
   {
+    "term": "easily",
+    "reason": "Unclear which user step or administrative flow needs simplifying or automation.",
+    "priority": 2,
+    "group": "usability",
+    "questionHint": "which exact task needs to work without manual steps"
+  },
+  {
     "term": "fast",
     "reason": "No target load time, performance benchmark, or delivery date given.",
     "priority": 2,
