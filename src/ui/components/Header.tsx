@@ -75,7 +75,7 @@ export function Header({
             </span>
             <span className="min-w-0">
               <span className="flex items-center gap-2">
-                <span className="font-display text-lg font-bold tracking-tight text-desk-ink">
+                <span className="font-display text-base sm:text-lg font-bold tracking-tight text-desk-ink whitespace-nowrap">
                   BriefReady
                 </span>
                 <span className="hidden md:inline-block rounded-full border border-desk-border bg-desk-surface px-2 py-0.5 font-mono text-[11px] font-medium text-desk-tertiary">
@@ -99,7 +99,7 @@ export function Header({
                   ? '0 requests sent with your text (click for measurement details)'
                   : `${count} requests sent after analysis`
               }
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand tabular-nums ${
+              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full border px-2 sm:px-2.5 py-1 text-[10px] sm:text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand tabular-nums ${
                 isClean
                   ? 'border-confirmed-border bg-confirmed-bg/80 text-confirmed-text hover:bg-confirmed-bg'
                   : 'border-missing-border bg-missing-bg text-missing-text'
@@ -110,7 +110,7 @@ export function Header({
                 {isClean ? '0 requests sent with your text' : `${count} requests sent after analysis`}
               </span>
               <span className="lg:hidden">
-                {isClean ? '0 requests' : `${count} requests sent`}
+                {isClean ? '0 requests' : `${count} sent`}
               </span>
             </button>
 

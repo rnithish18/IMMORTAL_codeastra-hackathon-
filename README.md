@@ -53,7 +53,7 @@ Mobile (`360px`) and tablet (`768px`) screenshots in both light and dark modes a
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Engine pipeline, exact UTF-16 offset mapping, nested spans, readiness calculation, and lazy chunking
 - [`docs/DESIGN.md`](docs/DESIGN.md) — "The Evidence Desk" palette tokens, typography, multi-cue accessibility, and print sheet
-- [`docs/EVALUATION.md`](docs/EVALUATION.md) — Honest 15-request benchmark (`76/78` Confirmed, `36/37` Unclear, `59/62` Missing) and failure breakdown
+- [`docs/EVALUATION.md`](docs/EVALUATION.md) — Tuning-set benchmark (`77/77` Confirmed, `37/37` Unclear, `62/62` Missing) + untuned 10-case blind held-out set (`34/41` Confirmed, `9/11` Unclear, `41/42` Missing)
 - [`docs/USER-TESTING.md`](docs/USER-TESTING.md) — Structured human feedback form (status: **Not yet collected**)
 - [`docs/SUBMISSION.md`](docs/SUBMISSION.md) — Round 2 submission notes, verification logs, and Round 3 roadmap
 
@@ -93,17 +93,20 @@ src/
     questions.ts       # Merged, quote-citing, P1->P2->P3 client question generator + tone formatters
     requirements.ts    # Requirement DNA cards (REQ/UNC/GAP) + separated feature prompts
     readiness.ts       # 6-area count-based readiness report (no invented risk labels)
-    confirmation.ts    # Printable client confirmation sheet + Markdown exporter
+    confirmation.ts    # Printable client confirmation sheet, branding & self-contained HTML exporter
     export.ts          # Full brief/checklist/questions Markdown & plain-text serializers
-    samples.ts         # 6 built-in realistic sample requests
+    samples.ts         # 8 built-in realistic sample gallery requests with "Notice:" hints
+    workspaceBundle.ts # Lazy-loaded workspace analysis & export bundle facade
   ui/
-    App.tsx            # Root workspace controller, URL/theme state, lazy chunk orchestration
-    components/        # WorkspaceView, OriginalPane, ReviewTable, EvidenceThreads, ClarityMeter,
-                       # BriefEditor, ChecklistEditor, QuestionsPanel, RequirementCards, ReadinessRadar,
-                       # ConfirmationSheet, InputPanel, CommandPalette, ExplainerModal, ShortcutsDialog
+    App.tsx            # Root workspace controller, URL/theme/PWA state, privacy monitor, lazy chunking
+    utils/             # clipboard.ts, privacyMonitor.ts (PerformanceObserver + fetch/XHR audit)
+    components/        # WorkspaceView, OriginalPane (Fog/Fact lens, Marginalia, Minimap), ReviewTable,
+                       # EvidenceThreads, ClarityMeter, BriefEditor (Compare slider, Undo/Redo, Ready-to-send),
+                       # ChecklistEditor, QuestionsPanel, RequirementCards, ReadinessRadar, Toast,
+                       # ConfirmationSheet, InputPanel (8-card Sample Gallery), CommandPalette, ExplainerModal, ShortcutsDialog
   tests/
-    engine/            # Detector, invariant, golden/bakery, differentiators, 15-case eval, robustness & export suites
-    ui/                # React Testing Library + jsdom accessibility & workflow suites
+    engine/            # Detector, invariant, golden/bakery, differentiators, 15-case tuning + 10-case held-out, Tier 2 Hinglish/Tanglish & HTML export, robustness & export suites
+    ui/                # React Testing Library + jsdom accessibility, Tier 1, Tier 2, Tier 3 & workflow suites
 ```
 
 ---
@@ -122,15 +125,17 @@ src/
 | `@fontsource/fraunces`, `@fontsource/inter`, `@fontsource/jetbrains-mono` | Self-hosted fonts (zero external requests) | SIL OFL 1.1 / MIT |
 | `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `jsdom` | Unit & UI test suite | MIT |
 | `axe-core`, `@playwright/test` | Automated accessibility & browser E2E checks | MPL-2.0 / Apache-2.0 |
+| `vite-plugin-pwa` | Offline manifest & prompt-update Service Worker (`static client-side app`) | MIT |
 | `eslint`, `typescript-eslint`, `eslint-plugin-react-*` | Static analysis & linting | MIT |
 
 ---
 
 ## Honest Limitations
 
-- **Rule-based deterministic engine:** BriefReady relies on explicit lexicons and patterns (`76/78` Confirmed `97.4%`, `36/37` Unclear `97.3%`, `59/62` Missing `95.2%` on our 15-case hand-labeled suite), so unusual indirect phrasing, spelled-out currency amounts, or non-English requirements (beyond mixed Tamil/Hindi pass-through safety) are missed rather than guessed. All 6 misses are documented in [`docs/EVALUATION.md`](docs/EVALUATION.md).
+- **Rule-based deterministic engine & partial Hinglish/Tanglish support:** BriefReady relies on explicit lexicons and patterns (`77/77` Confirmed, `37/37` Unclear, `62/62` Missing on the 15-case tuning set; **`34/41` `82.9%` Confirmed, `9/11` `81.8%` Unclear, `41/42` `97.6%` Missing** on the untuned 10-case blind held-out set). Hinglish/Tanglish support covers curated mixed phrases (`jaldi`, `turant`, `simple sa`, `jaise <ref>`, `cheap and best`, `seekiram`, `konjam`, etc.) and is partial/rule-based; unseen idioms, spelled-out currencies, or novel verbs are missed rather than guessed. See [`docs/EVALUATION.md`](docs/EVALUATION.md).
+- **Static client-side PWA:** BriefReady installs and runs offline via a prompt-update Service Worker, but remains a 100% static client-side application with no backend sync or database.
 - **5,000-character cap:** Inputs longer than 5,000 characters analyze only the first 5,000 characters to guarantee `< 100 ms` responsiveness and exact offset alignment.
-- **External user testing & mobile CPU budget:** Five external human feedback sessions have not yet been collected and are left unfilled in [`docs/USER-TESTING.md`](docs/USER-TESTING.md). Initial page performance scores **100** on Desktop Lighthouse and **83** on 4x-throttled Mobile Lighthouse (`1.4 s` LCP, `100` Accessibility, `100` Best Practices).
+- **External user testing & mobile CPU budget:** Five external human feedback sessions have not yet been collected and are left unfilled in [`docs/USER-TESTING.md`](docs/USER-TESTING.md). Lighthouse scores **100** Accessibility, **100** Best Practices, **100** SEO on both Desktop & Mobile, with **89** Desktop Performance (`0.7 s` LCP, `70 ms` TBT) and **65** Mobile Performance (`1.1 s` LCP, `0.004` CLS, `3,980 ms` 4x-throttled synthetic TBT from initial React mount + CSS/4-font layout).
 
 ---
 
