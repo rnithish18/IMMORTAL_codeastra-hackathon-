@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, RotateCcw } from 'lucide-react';
 import type { EditableBriefState } from '../engine/export';
-import { SAMPLE_REQUESTS } from '../engine/samples';
 import type {
   Analysis,
   ChecklistItem,
@@ -221,7 +220,7 @@ export default function App() {
     };
   }, []);
 
-  // Register installable offline Service Worker after initial interactive settle
+  // Register installable offline Service Worker only after browser is idle (non-blocking)
   useEffect(() => {
     if (
       typeof window === 'undefined' ||
@@ -230,9 +229,12 @@ export default function App() {
     ) {
       return;
     }
-    const timer = window.setTimeout(() => {
+    let cancelled = false;
+    const registerWhenIdle = () => {
+      if (cancelled) return;
       void import('virtual:pwa-register')
         .then(({ registerSW }) => {
+          if (cancelled) return;
           const updateSW = registerSW({
             immediate: true,
             onNeedRefresh() {
@@ -243,8 +245,25 @@ export default function App() {
         .catch(() => {
           // Ignore environments without SW registration
         });
-    }, 7500);
-    return () => window.clearTimeout(timer);
+    };
+
+    const timer = window.setTimeout(() => {
+      const ric = (
+        window as Window & {
+          requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        }
+      ).requestIdleCallback;
+      if (typeof ric === 'function') {
+        ric(registerWhenIdle, { timeout: 2000 });
+      } else {
+        registerWhenIdle();
+      }
+    }, 9000);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   // Global keyboard shortcuts (Ctrl/Cmd+K palette, '?' shortcuts, 'F' Fog/Fact lens)
@@ -646,8 +665,10 @@ export default function App() {
           <div className="space-y-8">
             <EmptyState
               onTryDemoSample={() => {
-                const demoSample = SAMPLE_REQUESTS[1] ?? SAMPLE_REQUESTS[0];
-                if (demoSample) handleSelectSample(demoSample.text, demoSample.title);
+                void import('../engine/samples').then(({ SAMPLE_REQUESTS }) => {
+                  const demoSample = SAMPLE_REQUESTS[1] ?? SAMPLE_REQUESTS[0];
+                  if (demoSample) handleSelectSample(demoSample.text, demoSample.title);
+                });
               }}
             />
             <InputPanel
@@ -828,7 +849,7 @@ export default function App() {
             onClick={() => void updateReady()}
             className="rounded-lg bg-brand px-2.5 py-1 font-semibold text-[var(--on-brand)] hover:bg-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            Refresh
+            Reload for the latest version
           </button>
           <button
             type="button"

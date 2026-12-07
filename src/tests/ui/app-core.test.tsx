@@ -58,7 +58,9 @@ describe('BriefReady Core UI (Milestone 4)', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: /Bakery ordering site/i }));
+    await user.click(
+      await screen.findByRole('button', { name: /Bakery ordering site/i }, { timeout: 6000 }),
+    );
     expect(
       await screen.findByRole('heading', { name: /Evidence Review/i }, { timeout: 6000 }),
     ).toBeInTheDocument();

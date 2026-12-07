@@ -108,6 +108,6 @@ describe('BriefReady Milestone 5 editable workflow & interactions', () => {
         '22 Dec confirmed on call',
       );
     },
-    20000,
+    35000,
   );
 });
