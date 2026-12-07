@@ -70,19 +70,42 @@ function getTemplate(id: string): DecisionTemplate {
   return found;
 }
 
+const SEARCHED_CUES_BY_ID: Record<string, string[]> = {
+  'decision:pages': ['explicit page/screen count (e.g. "5 pages")', '2+ named sections (Home, About, Menu, Pricing, etc.)', '"landing page"'],
+  'decision:features': ['action cues ("users can...", "need login")', 'explicit feature nouns (booking, payment, search, cart, admin)'],
+  'decision:content-owner': ['ownership statement for photos/images/media', 'ownership statement for text/copy/write-up', 'logo/branding owner'],
+  'decision:text-owner': ['ownership statement for text, copy, or page wording'],
+  'decision:photos-owner': ['ownership statement for photos, images, or visual media'],
+  'decision:deadline': ['explicit calendar date (e.g. "15 Dec", "2026-12-20")', 'bounded window (e.g. "within 2 weeks")'],
+  'decision:budget': ['confirmed currency figure (e.g. "₹15,000", "$2k") without approx prefix'],
+  'decision:done': ['"done when", "acceptance criteria", "ready to launch", "definition of done"'],
+  'decision:revisions': ['revision or iteration count (e.g. "2 rounds of revisions")'],
+  'decision:hosting': ['"hosting", "domain", "deploy", "server", provider name (Vercel, AWS, etc.)'],
+  'decision:approver': ['"approve", "sign-off", "final say", "decision-maker"'],
+  'decision:audience': ['audience phrase (e.g. "for students", "target audience", "B2B")'],
+  'decision:platform': ['device/platform constraint ("mobile-first", "iOS", "Android", "Shopify", "WordPress")'],
+  'decision:references': ['"Figma", "Dribbble", "brand guide", "like <site>", "reference link"'],
+  'decision:support': ['"maintenance", "post-launch", "retainer", "ongoing updates", "bug fixes"'],
+  'decision:payment': ['"advance", "milestone", "invoice", "payment terms", "50% upfront"'],
+};
+
 function makeMissingFinding(
   template: DecisionTemplate,
   overrides?: Partial<{ id: string; topic: string; title: string; reason: string }>,
 ): Finding {
+  const id = overrides?.id ?? template.id;
   const title = overrides?.title ?? template.title;
   return {
-    id: overrides?.id ?? template.id,
+    id,
     label: 'missing',
     category: 'decision',
     topic: overrides?.topic ?? template.topic,
     reason: `${title}: ${overrides?.reason ?? template.reason}`,
     source: 'rule',
     detectorId: 'missing-decisions',
+    ruleId: id,
+    matchedBy: 'absent evidence check',
+    searchedCues: SEARCHED_CUES_BY_ID[id] ?? ['explicit confirmation in client text'],
     priority: template.priority,
   };
 }

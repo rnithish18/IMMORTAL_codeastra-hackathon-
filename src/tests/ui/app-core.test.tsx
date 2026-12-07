@@ -45,7 +45,7 @@ describe('BriefReady Core UI (Milestone 4)', () => {
       // Filter by Unclear
       const filterGroup = screen.getByRole('group', { name: /Filter findings by label/i });
       await user.click(within(filterGroup).getByRole('button', { name: /Unclear/i }));
-      const unclearRows = within(list).getAllByRole('button');
+      const unclearRows = within(list).getAllByRole('listitem');
       expect(unclearRows.length).toBe(2);
 
       // Workspace a11y

@@ -12,7 +12,8 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { MAX_INPUT_CHARS } from '../../engine/normalize';
-import type { Finding } from '../../engine/types';
+import type { Category, Finding } from '../../engine/types';
+import { WhyThisPanel } from './WhyThisPopover';
 
 const RequestMinimap = lazy(() =>
   import('./RequestMinimap').then((m) => ({ default: m.RequestMinimap })),
@@ -36,6 +37,15 @@ interface OriginalPaneProps {
   viewMode?: OriginalViewMode;
   onChangeViewMode?: (mode: OriginalViewMode) => void;
   onAskMissingFinding?: (finding: Finding) => void;
+  onAddUserOverride?: (params: {
+    start: number;
+    end: number;
+    quote: string;
+    label: 'confirmed' | 'unclear';
+    category: Category;
+    topic: string;
+  }) => void;
+  onIgnoreFinding?: (findingId: string) => void;
 }
 
 interface TextSlice {
@@ -132,6 +142,45 @@ function buildSegmentedSlices(text: string, spannedFindings: readonly Finding[])
   return slices;
 }
 
+function getTextOffsetInRoot(
+  root: HTMLElement,
+  targetNode: Node,
+  targetOffset: number,
+): number | null {
+  let total = 0;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      let cur: HTMLElement | null = node.parentElement;
+      while (cur && cur !== root) {
+        if (cur.getAttribute('aria-hidden') === 'true') {
+          return NodeFilter.FILTER_REJECT;
+        }
+        cur = cur.parentElement;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+
+  let current = walker.nextNode();
+  while (current) {
+    if (current === targetNode) {
+      return total + targetOffset;
+    }
+    total += (current.textContent ?? '').length;
+    current = walker.nextNode();
+  }
+  return null;
+}
+
+const TEACH_CATEGORIES: Array<{ id: Category; label: string; topics: string[] }> = [
+  { id: 'deliverable', label: 'Deliverable', topics: ['deliverable', 'website', 'app', 'logo'] },
+  { id: 'feature', label: 'Feature', topics: ['feature', 'booking', 'payment', 'auth'] },
+  { id: 'constraint', label: 'Constraint', topics: ['budget', 'pages', 'revisions', 'platform'] },
+  { id: 'date', label: 'Date / Deadline', topics: ['deadline'] },
+  { id: 'responsibility', label: 'Responsibility', topics: ['content owner', 'hosting', 'approver'] },
+  { id: 'vague-term', label: 'Vague term', topics: ['design-style', 'scope', 'quality'] },
+];
+
 export function OriginalPane({
   input,
   analyzedLength,
@@ -148,6 +197,8 @@ export function OriginalPane({
   viewMode: controlledViewMode,
   onChangeViewMode,
   onAskMissingFinding,
+  onAddUserOverride,
+  onIgnoreFinding,
 }: OriginalPaneProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(input);
@@ -156,6 +207,13 @@ export function OriginalPane({
   const [wordCalcOpen, setWordCalcOpen] = useState(false);
   const [internalViewMode, setInternalViewMode] = useState<OriginalViewMode>('wrote');
   const [pulsingId, setPulsingId] = useState<string | null>(null);
+  const [phraseExplained, setPhraseExplained] = useState(false);
+  const [selRange, setSelRange] = useState<{ start: number; end: number; quote: string } | null>(
+    null,
+  );
+  const [teachCategory, setTeachCategory] = useState<Category>('deliverable');
+  const [teachTopic, setTeachTopic] = useState<string>('deliverable');
+  const paperTextRef = useRef<HTMLDivElement | null>(null);
   const markElsRef = useRef<Map<string, HTMLElement>>(new Map());
   const marginaliaWrapRef = useRef<HTMLDivElement | null>(null);
   const pulseTimerRef = useRef<number | null>(null);
@@ -247,6 +305,60 @@ export function OriginalPane({
     onSelectFinding(findingId);
     scrollToAndPulse(findingId);
   };
+
+  const handleReadSelection = () => {
+    if (!onAddUserOverride || !paperTextRef.current) return;
+    const sel = typeof window !== 'undefined' ? window.getSelection() : null;
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+      setSelRange(null);
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    if (
+      !paperTextRef.current.contains(range.startContainer) ||
+      !paperTextRef.current.contains(range.endContainer)
+    ) {
+      return;
+    }
+    const rawStart = getTextOffsetInRoot(
+      paperTextRef.current,
+      range.startContainer,
+      range.startOffset,
+    );
+    const rawEnd = getTextOffsetInRoot(paperTextRef.current, range.endContainer, range.endOffset);
+    if (rawStart === null || rawEnd === null || rawEnd <= rawStart) {
+      setSelRange(null);
+      return;
+    }
+    const slice = analyzedText.slice(rawStart, rawEnd);
+    const leadingWs = slice.length - slice.trimStart().length;
+    const trailingWs = slice.length - slice.trimEnd().length;
+    const start = rawStart + leadingWs;
+    const end = rawEnd - trailingWs;
+    if (end <= start || end > analyzedText.length) {
+      setSelRange(null);
+      return;
+    }
+    const quote = analyzedText.slice(start, end);
+    if (!quote || analyzedText.slice(start, end) !== quote) {
+      setSelRange(null);
+      return;
+    }
+    setSelRange({ start, end, quote });
+  };
+
+  const overlappingFinding = useMemo(() => {
+    if (!selRange) return null;
+    return (
+      spannedFindings.find(
+        (f) =>
+          f.start !== undefined &&
+          f.end !== undefined &&
+          selRange.start < f.end &&
+          selRange.end > f.start,
+      ) ?? null
+    );
+  }, [selRange, spannedFindings]);
 
   return (
     <section
@@ -426,7 +538,12 @@ export function OriginalPane({
 
                 {/* Main plain-text quoted sheet */}
                 <div className="relative min-w-0 flex-1 paper-note-bg rounded-xl border border-desk-border/70 p-3.5 sm:p-4">
-                  <div className="font-mono text-[13px] leading-[1.8] text-desk-ink whitespace-pre-wrap break-words">
+                  <div
+                    ref={paperTextRef}
+                    onMouseUp={handleReadSelection}
+                    onKeyUp={handleReadSelection}
+                    className="font-mono text-[13px] leading-[1.8] text-desk-ink whitespace-pre-wrap break-words"
+                  >
                     {slices.map((slice) => {
                       if (slice.covering.length === 0) {
                         return (
@@ -622,6 +739,146 @@ export function OriginalPane({
                   </aside>
                 )}
               </div>
+
+              {selRange && onAddUserOverride && (
+                <div
+                  role="region"
+                  aria-label="Teach the desk selection menu"
+                  className="rounded-xl border border-brand/50 bg-desk-surface p-3 text-xs space-y-2.5 desk-shadow"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-desk-ink">
+                      Selected @{selRange.start}–{selRange.end}:{' '}
+                      <strong>&ldquo;{selRange.quote}&rdquo;</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelRange(null)}
+                      className="rounded border border-desk-border px-1.5 py-0.5 text-[10px] text-desk-secondary hover:bg-desk-muted"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1 text-[11px] text-desk-secondary">
+                      <span>Category</span>
+                      <select
+                        value={teachCategory}
+                        onChange={(e) => {
+                          const cat = e.target.value as Category;
+                          setTeachCategory(cat);
+                          const match = TEACH_CATEGORIES.find((c) => c.id === cat);
+                          if (match?.topics[0]) setTeachTopic(match.topics[0]);
+                        }}
+                        className="rounded-md border border-desk-border bg-desk-paper px-2 py-1 text-xs text-desk-ink"
+                      >
+                        {TEACH_CATEGORIES.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="inline-flex items-center gap-1 text-[11px] text-desk-secondary">
+                      <span>Topic</span>
+                      <select
+                        value={teachTopic}
+                        onChange={(e) => setTeachTopic(e.target.value)}
+                        className="rounded-md border border-desk-border bg-desk-paper px-2 py-1 text-xs text-desk-ink"
+                      >
+                        {(
+                          TEACH_CATEGORIES.find((c) => c.id === teachCategory)?.topics ?? [
+                            'deliverable',
+                          ]
+                        ).map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onAddUserOverride({
+                          start: selRange.start,
+                          end: selRange.end,
+                          quote: selRange.quote,
+                          label: 'confirmed',
+                          category: teachCategory,
+                          topic: teachTopic,
+                        });
+                        setSelRange(null);
+                      }}
+                      className="rounded-lg bg-confirmed-bg border border-confirmed-border px-2.5 py-1 text-[11px] font-semibold text-confirmed-text hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                    >
+                      Mark as Confirmed requirement
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onAddUserOverride({
+                          start: selRange.start,
+                          end: selRange.end,
+                          quote: selRange.quote,
+                          label: 'unclear',
+                          category: teachCategory,
+                          topic: teachTopic,
+                        });
+                        setSelRange(null);
+                      }}
+                      className="rounded-lg bg-unclear-bg border border-unclear-border px-2.5 py-1 text-[11px] font-semibold text-unclear-text hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                    >
+                      Mark as Unclear
+                    </button>
+                    {overlappingFinding && onIgnoreFinding && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onIgnoreFinding(overlappingFinding.id);
+                          setSelRange(null);
+                        }}
+                        className="rounded-lg border border-desk-border bg-desk-paper px-2.5 py-1 text-[11px] font-medium text-desk-secondary hover:bg-desk-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                      >
+                        Ignore this finding
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {selectedFindingId && (() => {
+                const selected = findings.find((f) => f.id === selectedFindingId);
+                if (!selected) return null;
+                return (
+                  <div className="rounded-xl border border-desk-border bg-desk-surface/70 px-3 py-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] text-desk-secondary truncate">
+                        Selected: <strong className="text-desk-ink">{selected.topic}</strong>
+                        {selected.quote ? ` — "${selected.quote}"` : ''}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Why this phrase: ${selected.topic}`}
+                        aria-expanded={phraseExplained}
+                        onClick={() => setPhraseExplained((v) => !v)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-desk-border bg-desk-paper px-2 py-1 text-[11px] font-medium text-desk-secondary hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                      >
+                        <Info className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                        Why this?
+                      </button>
+                    </div>
+                    {phraseExplained && (
+                      <WhyThisPanel
+                        finding={selected}
+                        onClose={() => setPhraseExplained(false)}
+                      />
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Mobile / Tablet collapsible "N gaps" marginalia drawer */}
               {missingCount > 0 && (

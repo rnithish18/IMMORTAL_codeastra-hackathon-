@@ -1,12 +1,15 @@
+import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
   CircleDashed,
+  Info,
   Lightbulb,
   MapPin,
   Plus,
 } from 'lucide-react';
-import type { Category, RequirementCard } from '../../engine/types';
+import type { Category, Finding, RequirementCard } from '../../engine/types';
+import { WhyThisPanel } from './WhyThisPopover';
 
 export type ApprovalStatus = 'pending' | 'approved' | 'needs-change';
 
@@ -17,6 +20,7 @@ export interface RequirementTracking {
 
 interface RequirementCardsProps {
   cards: readonly RequirementCard[];
+  findings: readonly Finding[];
   tracking: ReadonlyMap<string, RequirementTracking>;
   addedSuggestedTexts: ReadonlySet<string>;
   onChangeTracking: (cardId: string, next: RequirementTracking) => void;
@@ -34,12 +38,18 @@ const CONFIRMED_GROUPS: Array<{ category: Category; label: string }> = [
 
 export function RequirementCards({
   cards,
+  findings,
   tracking,
   addedSuggestedTexts,
   onChangeTracking,
   onAddSuggestedQuestion,
   onJumpToFinding,
 }: RequirementCardsProps) {
+  const [explainedCardId, setExplainedCardId] = useState<string | null>(null);
+  const findingById = useMemo(
+    () => new Map(findings.map((f) => [f.id, f])),
+    [findings],
+  );
   const confirmedCards = cards.filter((c) => c.label === 'confirmed');
   const unclearCards = cards.filter((c) => c.label === 'unclear');
   const missingCards = cards.filter((c) => c.label === 'missing');
@@ -98,17 +108,44 @@ export function RequirementCards({
                             </span>
                           </div>
 
-                          {card.start !== undefined && card.end !== undefined && (
-                            <button
-                              type="button"
-                              onClick={() => onJumpToFinding(card.findingId)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-desk-border bg-desk-surface px-2 py-1 font-mono text-[11px] text-desk-secondary hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand tabular-nums"
-                            >
-                              <MapPin className="h-3 w-3" aria-hidden="true" />
-                              @{card.start}–{card.end}
-                            </button>
-                          )}
+                          <div className="flex items-center gap-1.5">
+                            {card.start !== undefined && card.end !== undefined && (
+                              <button
+                                type="button"
+                                onClick={() => onJumpToFinding(card.findingId)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-desk-border bg-desk-surface px-2 py-1 font-mono text-[11px] text-desk-secondary hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand tabular-nums"
+                              >
+                                <MapPin className="h-3 w-3" aria-hidden="true" />
+                                @{card.start}–{card.end}
+                              </button>
+                            )}
+                            {findingById.has(card.findingId) && (
+                              <button
+                                type="button"
+                                aria-label={`Why this card: ${card.reqCode}`}
+                                aria-expanded={explainedCardId === card.id}
+                                title="Why this?"
+                                onClick={() =>
+                                  setExplainedCardId(explainedCardId === card.id ? null : card.id)
+                                }
+                                className={`no-print inline-flex h-7 w-7 items-center justify-center rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                                  explainedCardId === card.id
+                                    ? 'border-brand bg-brand-soft text-brand'
+                                    : 'border-desk-border bg-desk-surface text-desk-secondary hover:bg-desk-muted hover:text-desk-ink'
+                                }`}
+                              >
+                                <Info className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
                         </div>
+
+                        {explainedCardId === card.id && findingById.get(card.findingId) && (
+                          <WhyThisPanel
+                            finding={findingById.get(card.findingId)!}
+                            onClose={() => setExplainedCardId(null)}
+                          />
+                        )}
 
                         {card.quote && (
                           <button

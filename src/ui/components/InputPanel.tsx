@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { ArrowRight, Eraser } from 'lucide-react';
+import { ArrowRight, Eraser, Sparkles } from 'lucide-react';
 import { MAX_INPUT_CHARS } from '../../engine/normalize';
 import { PrivacyNote } from './PrivacyNote';
 
@@ -21,6 +21,7 @@ interface InputPanelProps {
   onChange: (next: string) => void;
   onReview: (textOverride?: string) => void;
   onSelectSample: (sampleText: string, sampleTitle: string) => void;
+  onTryGoldenExample?: () => void;
   onClear: () => void;
   validationError: string | null;
 }
@@ -30,6 +31,7 @@ export function InputPanel({
   onChange,
   onReview,
   onSelectSample,
+  onTryGoldenExample,
   onClear,
   validationError,
 }: InputPanelProps) {
@@ -105,6 +107,17 @@ export function InputPanel({
             >
               <Eraser className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               Clear
+            </button>
+          )}
+
+          {onTryGoldenExample && (
+            <button
+              type="button"
+              onClick={onTryGoldenExample}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-brand/40 bg-brand-soft px-3.5 py-2.5 text-sm font-medium text-brand hover:bg-brand-soft/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              Try the golden example
             </button>
           )}
 

@@ -261,7 +261,12 @@ export function ConfirmationSheet({
                           {row.category}
                         </td>
                         <td className="px-3 py-2.5 font-mono text-desk-ink">
-                          &ldquo;{row.quote}&rdquo;
+                          <span>&ldquo;{row.quote}&rdquo;</span>
+                          {row.source === 'user' && (
+                            <span className="ml-2 inline-flex items-center rounded-full border border-brand/40 bg-brand-soft px-1.5 py-0.5 font-sans text-[10px] font-semibold text-brand">
+                              Confirmed by you
+                            </span>
+                          )}
                         </td>
                         <td className="px-3 py-2.5 whitespace-nowrap">
                           <div className="flex flex-wrap items-center gap-2">

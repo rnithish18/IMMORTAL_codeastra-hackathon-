@@ -29,7 +29,7 @@ export function SampleGallery({ onSelectSample }: SampleGalleryProps) {
               e.target.value = '';
             }
           }}
-          className="rounded-lg border border-desk-border bg-desk-paper px-2.5 py-1.5 text-xs font-medium text-desk-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:hidden"
+          className="w-full max-w-full rounded-lg border border-desk-border bg-desk-paper px-2.5 py-1.5 text-xs font-medium text-desk-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:hidden"
         >
           <option value="" disabled>
             Select sample…

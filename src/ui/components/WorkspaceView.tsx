@@ -15,6 +15,7 @@ import {
 import { type EditableBriefState } from '../../engine/export';
 import type {
   Analysis,
+  Category,
   ChecklistItem,
   Finding,
   MessageTone,
@@ -97,6 +98,18 @@ interface WorkspaceViewProps {
   onChangeViewMode: (mode: OriginalViewMode) => void;
   focusedQuestionId: string | null;
   onAskMissingFinding: (finding: Finding) => void;
+  onAddUserOverride?: (params: {
+    start: number;
+    end: number;
+    quote: string;
+    label: 'confirmed' | 'unclear';
+    category: Category;
+    topic: string;
+  }) => void;
+  onDemoteFinding?: (findingId: string) => void;
+  onDismissFinding?: (findingId: string) => void;
+  canUndoOverride?: boolean;
+  onUndoOverride?: () => void;
 }
 
 export function WorkspaceView({
@@ -153,6 +166,11 @@ export function WorkspaceView({
   onChangeViewMode,
   focusedQuestionId,
   onAskMissingFinding,
+  onAddUserOverride,
+  onDemoteFinding,
+  onDismissFinding,
+  canUndoOverride = false,
+  onUndoOverride,
 }: WorkspaceViewProps) {
   const tabs = [
     {
@@ -312,17 +330,19 @@ export function WorkspaceView({
             viewMode={viewMode}
             onChangeViewMode={onChangeViewMode}
             onAskMissingFinding={onAskMissingFinding}
+            onAddUserOverride={onAddUserOverride}
+            onIgnoreFinding={onDismissFinding}
           />
         </div>
 
         <section
           aria-label="Structured review and outputs"
-          className="lg:col-span-7 rounded-2xl border border-desk-border bg-desk-surface desk-shadow overflow-hidden"
+          className="min-w-0 lg:col-span-7 rounded-2xl border border-desk-border bg-desk-surface desk-shadow overflow-hidden"
         >
           <div
             role="tablist"
             aria-label="BriefReady workspace views"
-            className="no-print flex overflow-x-auto sm:flex-wrap border-b border-desk-border bg-desk-paper px-3 pt-2 gap-1"
+            className="no-print flex flex-wrap border-b border-desk-border bg-desk-paper px-3 pt-2 gap-1"
           >
             {tabs.map((tab) => {
               const selected = activeTab === tab.id;
@@ -371,6 +391,10 @@ export function WorkspaceView({
                   onSelectFinding={onSelectFinding}
                   onHoverFinding={onHoverFinding}
                   registerRowRef={registerRowRef}
+                  onDemoteFinding={onDemoteFinding}
+                  onDismissFinding={onDismissFinding}
+                  canUndoOverride={canUndoOverride}
+                  onUndoOverride={onUndoOverride}
                 />
               </div>
             )}
@@ -379,6 +403,7 @@ export function WorkspaceView({
               <div role="tabpanel" id="panel-requirements" aria-labelledby="tab-requirements">
                 <RequirementCards
                   cards={requirementCards}
+                  findings={analysis.findings}
                   tracking={reqTracking}
                   addedSuggestedTexts={addedSuggestedTexts}
                   onChangeTracking={onChangeReqTracking}

@@ -88,6 +88,7 @@ Zero external Google Fonts requests — all font files ship locally via `@fontso
 8. **Client Confirmation Sheet:** Dedicated printable view separating `"What we understood (in your words)"` (`Confirmed` quotes only, never `Unclear` or `Missing`), `"Decisions we need from you"`, sign-off lines, and non-binding draft disclaimer.
 9. **Command Palette & Keyboard Shortcuts:** `Ctrl/Cmd+K` opens a `cmdk` palette (`Analyze`, `Load sample`, `Switch tab`, `Copy all`, `Toggle theme`, `Clear`). Pressing `?` opens the shortcut reference dialog.
 10. **Live Re-Highlight:** Editing the client text inline and pressing `Ctrl/Cmd+Enter` re-runs the pure engine cleanly and highlights newly settled or open items.
+11. **"Why this?", "Teach the desk", "My words", & Comfort Controls:** Every finding row, requirement card, and selected phrase offers an accessible `(i)` `"Why this?"` explainer; users can select text to mark Confirmed/Unclear/Ignore or Demote/Dismiss with Undo; `"My words"` manages a `localStorage`-only personal dictionary; and the header Comfort menu provides 3-step text scaling (`Default` / `Comfort` / `Large`), High Contrast mode, and Reduce Motion with zero horizontal overflow at `360px`.
 
 ---
 
