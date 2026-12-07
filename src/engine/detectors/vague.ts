@@ -39,6 +39,7 @@ export function detectVagueTerms(
   norm: NormalizedInput,
   segments: CleanSegment[],
   alreadyFlaggedUnclearRawSpans: readonly SpanLike[] = [],
+  customVagueTerms: readonly string[] = [],
 ): Finding[] {
   const findings: Finding[] = [];
   const coveredRaw: SpanLike[] = [...alreadyFlaggedUnclearRawSpans];
@@ -56,6 +57,8 @@ export function detectVagueTerms(
         topic: 'design-style',
         reason: `Comparative Hinglish reference ("${jm[0]}") without stating exact required features or design specifics.`,
         detectorId: 'vague:jaise',
+        ruleId: 'vague.jaise-comparison',
+        matchedBy: `pattern: "jaise <reference>" ("${jm[0]}")`,
         priority: 3,
       });
       if (f && f.start !== undefined && f.end !== undefined && !overlapsAny(f.start, f.end, coveredRaw)) {
@@ -94,6 +97,8 @@ export function detectVagueTerms(
         topic: entry.group,
         reason: entry.reason,
         detectorId: 'vague',
+        ruleId: `vague.lexicon.${entry.group}`,
+        matchedBy: `lexicon entry: "${entry.term}"`,
         priority,
       });
       if (f && f.start !== undefined && f.end !== undefined) {
@@ -102,6 +107,39 @@ export function detectVagueTerms(
         }
         findings.push(f);
         coveredRaw.push({ start: f.start, end: f.end });
+      }
+    }
+
+    if (customVagueTerms.length > 0) {
+      const cleanCustom = [...new Set(customVagueTerms.map((t) => t.trim()).filter((t) => t.length >= 2))]
+        .sort((a, b) => b.length - a.length);
+      if (cleanCustom.length > 0) {
+        const customRe = new RegExp(`(${cleanCustom.map(escapeRegex).join('|')})`, 'gi');
+        let cm: RegExpExecArray | null;
+        while ((cm = customRe.exec(seg.cleanText)) !== null) {
+          const cStartLocal = cm.index;
+          const cEndLocal = cStartLocal + cm[0].length;
+          if (!isValidBoundary(seg.cleanText, cStartLocal, cEndLocal)) continue;
+          const f = createFindingFromClean(
+            norm,
+            seg.cleanStart + cStartLocal,
+            seg.cleanStart + cEndLocal,
+            {
+              label: 'unclear',
+              category: 'vague-term',
+              topic: 'custom',
+              reason: `Flagged by your personal dictionary ("${cm[0]}") — clarify before starting.`,
+              detectorId: 'vague:custom',
+              ruleId: 'vague.custom-dictionary',
+              matchedBy: 'your dictionary',
+              priority: 2,
+            },
+          );
+          if (f && f.start !== undefined && f.end !== undefined && !overlapsAny(f.start, f.end, coveredRaw)) {
+            findings.push(f);
+            coveredRaw.push({ start: f.start, end: f.end });
+          }
+        }
       }
     }
   }

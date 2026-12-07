@@ -33,7 +33,11 @@ describe('Tier 2 UI: Sample Gallery & Branded Confirmation Sheet Export', () => 
       const user = userEvent.setup();
       const { container } = render(<App />);
 
-      const gallery = screen.getByRole('region', { name: /Sample client requests gallery/i });
+      const gallery = await screen.findByRole(
+        'region',
+        { name: /Sample client requests gallery/i },
+        { timeout: 6000 },
+      );
       const cards = within(gallery).getAllByRole('button');
       expect(cards.length).toBe(8);
       expect(within(gallery).getAllByText(/Notice:/i).length).toBe(8);

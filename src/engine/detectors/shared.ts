@@ -24,6 +24,8 @@ export function createFindingFromClean(
     topic: string;
     reason: string;
     detectorId: string;
+    ruleId?: string;
+    matchedBy?: string;
     priority?: 1 | 2 | 3;
     aspect?: string;
   },
@@ -42,6 +44,8 @@ export function createFindingFromClean(
     reason: meta.reason,
     source: 'rule',
     detectorId: meta.detectorId,
+    ruleId: meta.ruleId ?? meta.detectorId,
+    matchedBy: meta.matchedBy,
     priority: meta.priority,
     aspect: meta.aspect,
   };

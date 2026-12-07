@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  BookOpen,
   Command,
   FileText,
   HelpCircle,
   Lock,
   Moon,
   ShieldCheck,
+  SlidersHorizontal,
   Sun,
   X,
 } from 'lucide-react';
 import type { PrivacySnapshot } from '../utils/privacyMonitor';
+
+export type TextSizeOption = 'default' | 'comfortable' | 'large';
 
 interface HeaderProps {
   theme: 'light' | 'dark';
@@ -18,6 +22,14 @@ interface HeaderProps {
   onOpenExplainer: () => void;
   onOpenShortcuts?: () => void;
   onOpenCommandPalette?: () => void;
+  onOpenMyWords?: () => void;
+  customWordsCount?: number;
+  textSize?: TextSizeOption;
+  onChangeTextSize?: (next: TextSizeOption) => void;
+  highContrast?: boolean;
+  onToggleHighContrast?: () => void;
+  reduceMotion?: boolean;
+  onToggleReduceMotion?: () => void;
   onLogoClick?: () => void;
   privacySnapshot?: PrivacySnapshot;
 }
@@ -34,20 +46,36 @@ export function Header({
   onOpenExplainer,
   onOpenShortcuts,
   onOpenCommandPalette,
+  onOpenMyWords,
+  customWordsCount = 0,
+  textSize = 'default',
+  onChangeTextSize,
+  highContrast = false,
+  onToggleHighContrast,
+  reduceMotion = false,
+  onToggleReduceMotion,
   onLogoClick,
   privacySnapshot = DEFAULT_PRIVACY,
 }: HeaderProps) {
   const [trustOpen, setTrustOpen] = useState(false);
+  const [comfortOpen, setComfortOpen] = useState(false);
   const trustWrapRef = useRef<HTMLDivElement | null>(null);
+  const comfortWrapRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!trustOpen) return;
+    if (!trustOpen && !comfortOpen) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setTrustOpen(false);
+      if (e.key === 'Escape') {
+        setTrustOpen(false);
+        setComfortOpen(false);
+      }
     };
     const handleClick = (e: MouseEvent) => {
       if (trustWrapRef.current && !trustWrapRef.current.contains(e.target as Node)) {
         setTrustOpen(false);
+      }
+      if (comfortWrapRef.current && !comfortWrapRef.current.contains(e.target as Node)) {
+        setComfortOpen(false);
       }
     };
     window.addEventListener('keydown', handleKey);
@@ -56,14 +84,14 @@ export function Header({
       window.removeEventListener('keydown', handleKey);
       window.removeEventListener('mousedown', handleClick);
     };
-  }, [trustOpen]);
+  }, [trustOpen, comfortOpen]);
 
   const count = privacySnapshot.requestCount;
   const isClean = count === 0;
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-desk-border bg-desk-bg/95">
-      <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-2 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -86,7 +114,7 @@ export function Header({
           </button>
         </div>
 
-        <nav aria-label="Primary actions" className="flex items-center gap-1.5 sm:gap-2">
+        <nav aria-label="Primary actions" className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {/* Verifiable Trust Meter */}
           <div className="relative" ref={trustWrapRef}>
             <button
@@ -167,6 +195,132 @@ export function Header({
                       </li>
                     ))}
                   </ul>
+                )}
+              </div>
+            )}
+          </div>
+
+          {onOpenMyWords && (
+            <button
+              type="button"
+              onClick={onOpenMyWords}
+              title="Open My words personal dictionary"
+              className="inline-flex items-center gap-1 rounded-lg border border-desk-border bg-desk-surface px-2.5 py-1.5 text-xs font-medium text-desk-secondary hover:bg-desk-muted hover:text-desk-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-brand" strokeWidth={1.5} aria-hidden="true" />
+              <span className="hidden sm:inline">My words</span>
+              {customWordsCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="rounded-full bg-brand-soft px-1.5 py-0.2 font-mono text-[10px] font-semibold text-brand tabular-nums"
+                >
+                  {customWordsCount}
+                </span>
+              )}
+            </button>
+          )}
+
+          <div className="relative" ref={comfortWrapRef}>
+            <button
+              type="button"
+              onClick={() => setComfortOpen((v) => !v)}
+              aria-expanded={comfortOpen}
+              aria-haspopup="dialog"
+              aria-label="Display and accessibility settings"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-desk-border bg-desk-surface text-desk-secondary hover:bg-desk-muted hover:text-desk-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+
+            {comfortOpen && (
+              <div
+                role="dialog"
+                aria-label="Display and accessibility settings"
+                className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-desk-border bg-desk-surface p-4 text-left desk-shadow z-50 space-y-3.5"
+              >
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-semibold text-desk-ink">
+                    Comfort &amp; Accessibility
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setComfortOpen(false)}
+                    aria-label="Close display settings"
+                    className="rounded p-1 text-desk-secondary hover:bg-desk-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {onChangeTextSize && (
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-medium text-desk-secondary">Text size</p>
+                    <div
+                      role="group"
+                      aria-label="Text size"
+                      className="grid grid-cols-3 gap-1 rounded-lg border border-desk-border bg-desk-paper p-0.5"
+                    >
+                      {(
+                        [
+                          { id: 'default', label: 'Default' },
+                          { id: 'comfortable', label: 'Comfort' },
+                          { id: 'large', label: 'Large' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          aria-pressed={textSize === opt.id}
+                          onClick={() => onChangeTextSize(opt.id)}
+                          className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                            textSize === opt.id
+                              ? 'bg-brand text-[var(--on-brand)]'
+                              : 'text-desk-secondary hover:text-desk-ink'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {onToggleHighContrast && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-desk-ink">High contrast</span>
+                    <button
+                      type="button"
+                      aria-label={`High contrast: ${highContrast ? 'On' : 'Off'}`}
+                      aria-pressed={highContrast}
+                      onClick={onToggleHighContrast}
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                        highContrast
+                          ? 'border-brand bg-brand text-[var(--on-brand)]'
+                          : 'border-desk-border bg-desk-paper text-desk-secondary'
+                      }`}
+                    >
+                      {highContrast ? 'On' : 'Off'}
+                    </button>
+                  </div>
+                )}
+
+                {onToggleReduceMotion && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-desk-ink">Reduce motion</span>
+                    <button
+                      type="button"
+                      aria-label={`Reduce motion: ${reduceMotion ? 'On' : 'Off'}`}
+                      aria-pressed={reduceMotion}
+                      onClick={onToggleReduceMotion}
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                        reduceMotion
+                          ? 'border-brand bg-brand text-[var(--on-brand)]'
+                          : 'border-desk-border bg-desk-paper text-desk-secondary'
+                      }`}
+                    >
+                      {reduceMotion ? 'On' : 'Off'}
+                    </button>
+                  </div>
                 )}
               </div>
             )}

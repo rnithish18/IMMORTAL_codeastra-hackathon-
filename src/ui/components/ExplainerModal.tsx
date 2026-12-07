@@ -105,7 +105,14 @@ export function ExplainerModal({ open, onClose }: ExplainerModalProps) {
           ))}
         </ol>
 
-        <div className="mt-6 flex justify-end">
+        <p className="mt-4 rounded-xl border border-desk-border bg-desk-muted/50 px-3.5 py-2.5 text-xs text-desk-secondary leading-relaxed">
+          <strong className="font-semibold text-desk-ink">Honest limits:</strong> BriefReady is
+          deterministic and rule-based — it does not guess implied requirements or detect
+          contradictions across separate messages, so you stay in control to confirm, demote,
+          dismiss, or teach it.
+        </p>
+
+        <div className="mt-5 flex justify-end">
           <button
             type="button"
             onClick={onClose}

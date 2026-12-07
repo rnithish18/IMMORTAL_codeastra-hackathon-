@@ -7,17 +7,9 @@
 }
 
 @font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-display: fallback;
-  font-weight: 600;
-  src: url('@fontsource/inter/files/inter-latin-600-normal.woff2') format('woff2');
-}
-
-@font-face {
   font-family: 'Fraunces';
   font-style: normal;
-  font-display: fallback;
+  font-display: swap;
   font-weight: 700;
   src: url('@fontsource/fraunces/files/fraunces-latin-700-normal.woff2') format('woff2');
 }
@@ -25,7 +17,7 @@
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
-  font-display: fallback;
+  font-display: swap;
   font-weight: 400;
   src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2');
 }
@@ -88,6 +80,37 @@
   --missing-text: #f395bd;
   --missing-bg: #2c1420;
   --missing-border: #8e3c62;
+}
+
+.high-contrast {
+  --border-hairline: #5c564c;
+  --text-ink: #000000;
+  --text-secondary: #22201d;
+  --text-tertiary: #3b3731;
+}
+
+.dark.high-contrast {
+  --border-hairline: #7a746a;
+  --text-ink: #ffffff;
+  --text-secondary: #e5e1d8;
+  --text-tertiary: #c9c3b8;
+}
+
+html[data-text-size='comfortable'] {
+  font-size: 17px;
+}
+
+html[data-text-size='large'] {
+  font-size: 19px;
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
 }
 
 html {

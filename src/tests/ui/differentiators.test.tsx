@@ -20,7 +20,9 @@ describe('Milestone 5B differentiators UI', () => {
       const user = userEvent.setup();
       const { container } = render(<App />);
 
-      await user.click(screen.getByRole('button', { name: /Bakery ordering site/i }));
+      await user.click(
+        await screen.findByRole('button', { name: /Bakery ordering site/i }, { timeout: 6000 }),
+      );
 
       // Readiness radar appears in Review tab without any "risk" verdict
       const readinessSection = await screen.findByRole(

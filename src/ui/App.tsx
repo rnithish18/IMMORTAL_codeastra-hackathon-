@@ -1,9 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, RotateCcw } from 'lucide-react';
 import type { EditableBriefState } from '../engine/export';
-import { SAMPLE_REQUESTS } from '../engine/samples';
+import type { UserOverride } from '../engine/overrides';
 import type {
   Analysis,
+  Category,
   ChecklistItem,
   Finding,
   MessageTone,
@@ -14,7 +15,7 @@ import { ConfirmModal } from './components/ConfirmModal';
 import { CopyButton } from './components/CopyButton';
 import { EmptyState } from './components/EmptyState';
 import { Footer } from './components/Footer';
-import { Header } from './components/Header';
+import { Header, type TextSizeOption } from './components/Header';
 import { InputPanel } from './components/InputPanel';
 import type { OriginalViewMode } from './components/OriginalPane';
 import { type RequirementTracking } from './components/RequirementCards';
@@ -22,6 +23,11 @@ import { type LabelFilter } from './components/ReviewTable';
 import { Toast, type ToastItem } from './components/Toast';
 import type { WorkspaceTab } from './components/WorkspaceView';
 import { copyTextWithFallback } from './utils/clipboard';
+import {
+  clearCustomWords,
+  loadCustomWords,
+  saveCustomWords,
+} from './utils/customDictionary';
 import { sharedPrivacyMonitor, type PrivacySnapshot } from './utils/privacyMonitor';
 
 type WorkspaceBundle = typeof import('../engine/workspaceBundle');
@@ -37,6 +43,9 @@ const ExplainerModal = lazy(() =>
 );
 const ShortcutsDialog = lazy(() =>
   import('./components/ShortcutsDialog').then((m) => ({ default: m.ShortcutsDialog })),
+);
+const MyWordsModal = lazy(() =>
+  import('./components/MyWordsModal').then((m) => ({ default: m.MyWordsModal })),
 );
 
 function WorkspaceSkeleton() {
@@ -90,6 +99,32 @@ function getInitialSkipAnimation(): boolean {
   );
 }
 
+function getInitialTextSize(): TextSizeOption {
+  if (typeof window === 'undefined') return 'default';
+  try {
+    const stored =
+      typeof window.localStorage?.getItem === 'function'
+        ? window.localStorage.getItem('briefready-text-size')
+        : null;
+    if (stored === 'comfortable' || stored === 'large' || stored === 'default') return stored;
+  } catch {
+    // Ignore
+  }
+  return 'default';
+}
+
+function getInitialHighContrast(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return (
+      typeof window.localStorage?.getItem === 'function' &&
+      window.localStorage.getItem('briefready-high-contrast') === 'true'
+    );
+  } catch {
+    return false;
+  }
+}
+
 function downloadFile(filename: string, content: string, mimeType: string) {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
@@ -105,9 +140,16 @@ function downloadFile(filename: string, content: string, mimeType: string) {
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
   const [skipAnimation, setSkipAnimation] = useState<boolean>(getInitialSkipAnimation);
+  const [textSize, setTextSize] = useState<TextSizeOption>(getInitialTextSize);
+  const [highContrast, setHighContrast] = useState<boolean>(getInitialHighContrast);
+  const [customWords, setCustomWords] = useState<string[]>(() => loadCustomWords());
+  const [myWordsOpen, setMyWordsOpen] = useState(false);
   const [rawInput, setRawInput] = useState('');
   const [engineBundle, setEngineBundle] = useState<WorkspaceBundle | null>(null);
+  const [baseAnalysis, setBaseAnalysis] = useState<Analysis | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [overrides, setOverrides] = useState<UserOverride[]>([]);
+  const [overrideHistory, setOverrideHistory] = useState<UserOverride[][]>([]);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('review');
   const [viewMode, setViewMode] = useState<OriginalViewMode>('wrote');
   const [focusedQuestionId, setFocusedQuestionId] = useState<string | null>(null);
@@ -171,6 +213,12 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
+    const root = document.documentElement;
+    if (skipAnimation) {
+      root.classList.add('reduce-motion');
+    } else {
+      root.classList.remove('reduce-motion');
+    }
     try {
       if (typeof window.localStorage?.setItem === 'function') {
         window.localStorage.setItem('briefready-skip-anim', String(skipAnimation));
@@ -179,6 +227,38 @@ export default function App() {
       // Ignore
     }
   }, [skipAnimation]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (textSize === 'default') {
+      delete root.dataset.textSize;
+    } else {
+      root.dataset.textSize = textSize;
+    }
+    try {
+      if (typeof window.localStorage?.setItem === 'function') {
+        window.localStorage.setItem('briefready-text-size', textSize);
+      }
+    } catch {
+      // Ignore
+    }
+  }, [textSize]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (highContrast) {
+      root.classList.add('high-contrast');
+    } else {
+      root.classList.remove('high-contrast');
+    }
+    try {
+      if (typeof window.localStorage?.setItem === 'function') {
+        window.localStorage.setItem('briefready-high-contrast', String(highContrast));
+      }
+    } catch {
+      // Ignore
+    }
+  }, [highContrast]);
 
   const dismissToast = useCallback((id: number) => {
     const t = toastTimersRef.current.get(id);
@@ -221,7 +301,7 @@ export default function App() {
     };
   }, []);
 
-  // Register installable offline Service Worker after initial interactive settle
+  // Register installable offline Service Worker only after browser is idle (non-blocking)
   useEffect(() => {
     if (
       typeof window === 'undefined' ||
@@ -230,9 +310,12 @@ export default function App() {
     ) {
       return;
     }
-    const timer = window.setTimeout(() => {
+    let cancelled = false;
+    const registerWhenIdle = () => {
+      if (cancelled) return;
       void import('virtual:pwa-register')
         .then(({ registerSW }) => {
+          if (cancelled) return;
           const updateSW = registerSW({
             immediate: true,
             onNeedRefresh() {
@@ -243,8 +326,25 @@ export default function App() {
         .catch(() => {
           // Ignore environments without SW registration
         });
-    }, 7500);
-    return () => window.clearTimeout(timer);
+    };
+
+    const timer = window.setTimeout(() => {
+      const ric = (
+        window as Window & {
+          requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        }
+      ).requestIdleCallback;
+      if (typeof ric === 'function') {
+        ric(registerWhenIdle, { timeout: 2000 });
+      } else {
+        registerWhenIdle();
+      }
+    }, 9000);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   // Global keyboard shortcuts (Ctrl/Cmd+K palette, '?' shortcuts, 'F' Fog/Fact lens)
@@ -351,7 +451,11 @@ export default function App() {
   }, []);
 
   const commitAnalysis = useCallback(
-    async (textToAnalyze: string) => {
+    async (
+      textToAnalyze: string,
+      preserveOverrides = true,
+      initialViewMode: OriginalViewMode = 'wrote',
+    ) => {
       if (!textToAnalyze.trim()) {
         setValidationError('Paste a client message or pick a sample request first.');
         return;
@@ -362,7 +466,25 @@ export default function App() {
       if (!engineBundle) {
         setEngineBundle(bundle);
       }
-      const result = bundle.analyze(textToAnalyze);
+      const rawResult = bundle.analyze(textToAnalyze, { customVagueTerms: customWords });
+      const prevOverrides = preserveOverrides && overrides.length > 0 ? overrides : [];
+      const applied =
+        prevOverrides.length > 0
+          ? bundle.applyUserOverrides(rawResult, prevOverrides)
+          : { analysis: rawResult, activeOverrides: [], droppedCount: 0 };
+
+      setBaseAnalysis(rawResult);
+      setOverrides(applied.activeOverrides);
+      if (prevOverrides.length === 0) {
+        setOverrideHistory([]);
+      }
+      if (applied.droppedCount > 0) {
+        showToast(
+          `Kept matching corrections; dropped ${applied.droppedCount} that no longer matched the edited text.`,
+        );
+      }
+
+      const result = applied.analysis;
       setAnalysis(result);
       setBriefState(bundle.briefStateFromAnalysis(result));
       setChecklist(result.checklist);
@@ -374,19 +496,144 @@ export default function App() {
       setSelectedFindingId(null);
       setHoveredFindingId(null);
       setFocusedQuestionId(null);
-      setViewMode('wrote');
+      setViewMode(initialViewMode);
       setFilter('all');
       setActiveTab('review');
 
       const spannedCount = result.findings.filter((f) => f.label !== 'missing').length;
       startRevealAnimation(spannedCount);
     },
-    [engineBundle, startRevealAnimation],
+    [customWords, engineBundle, overrides, showToast, startRevealAnimation],
   );
+
+  const handleUpdateCustomWords = useCallback(
+    (nextWords: string[]) => {
+      setCustomWords(nextWords);
+      saveCustomWords(nextWords);
+      if (baseAnalysis && engineBundle) {
+        const rawResult = engineBundle.analyze(baseAnalysis.input, {
+          customVagueTerms: nextWords,
+        });
+        const applied = engineBundle.applyUserOverrides(rawResult, overrides);
+        setBaseAnalysis(rawResult);
+        setOverrides(applied.activeOverrides);
+        setAnalysis(applied.analysis);
+        setBriefState(engineBundle.briefStateFromAnalysis(applied.analysis));
+        setChecklist(applied.analysis.checklist);
+        setQuestions(applied.analysis.questions);
+      }
+    },
+    [baseAnalysis, engineBundle, overrides],
+  );
+
+  const handleClearCustomWords = useCallback(() => {
+    clearCustomWords();
+    handleUpdateCustomWords([]);
+    showToast('Cleared personal dictionary.');
+  }, [handleUpdateCustomWords, showToast]);
+
+  const handleTryGoldenExample = useCallback(() => {
+    const goldenText = 'Build a modern website quickly';
+    setRawInput(goldenText);
+    setValidationError(null);
+    void commitAnalysis(goldenText, false, 'settled');
+    showToast('Golden example loaded in What’s settled view');
+  }, [commitAnalysis, showToast]);
+
+  const commitOverrides = useCallback(
+    (nextOverrides: UserOverride[], pushHistory: boolean) => {
+      if (!baseAnalysis || !engineBundle) return;
+      if (pushHistory) {
+        setOverrideHistory((prev) => [...prev, overrides]);
+      }
+      const applied = engineBundle.applyUserOverrides(baseAnalysis, nextOverrides);
+      setOverrides(applied.activeOverrides);
+      setAnalysis(applied.analysis);
+      setBriefState(engineBundle.briefStateFromAnalysis(applied.analysis));
+      setChecklist(applied.analysis.checklist);
+      setQuestions(applied.analysis.questions);
+    },
+    [baseAnalysis, engineBundle, overrides],
+  );
+
+  const handleAddUserOverride = useCallback(
+    (params: {
+      start: number;
+      end: number;
+      quote: string;
+      label: 'confirmed' | 'unclear';
+      category: Category;
+      topic: string;
+    }) => {
+      const next: UserOverride = {
+        kind: 'add',
+        id: `user:${params.label}:${params.start}:${params.end}:${Date.now()}`,
+        start: params.start,
+        end: params.end,
+        quote: params.quote,
+        label: params.label,
+        category: params.category,
+        topic: params.topic,
+      };
+      commitOverrides([...overrides, next], true);
+      showToast(
+        params.label === 'confirmed'
+          ? 'Marked as Confirmed requirement.'
+          : 'Marked as Unclear for clarification.',
+      );
+    },
+    [commitOverrides, overrides, showToast],
+  );
+
+  const handleDemoteFinding = useCallback(
+    (findingId: string) => {
+      const next: UserOverride = {
+        kind: 'demote',
+        id: `demote:${findingId}:${Date.now()}`,
+        targetFindingId: findingId,
+      };
+      commitOverrides([...overrides, next], true);
+      showToast('Demoted finding to Unclear.');
+    },
+    [commitOverrides, overrides, showToast],
+  );
+
+  const handleDismissFinding = useCallback(
+    (findingId: string) => {
+      // If dismissing a user-added finding directly, remove its add override
+      const matchingAdd = overrides.find((o) => o.kind === 'add' && o.id === findingId);
+      if (matchingAdd) {
+        commitOverrides(
+          overrides.filter((o) => o.id !== findingId),
+          true,
+        );
+      } else {
+        const next: UserOverride = {
+          kind: 'dismiss',
+          id: `dismiss:${findingId}:${Date.now()}`,
+          targetFindingId: findingId,
+        };
+        commitOverrides([...overrides, next], true);
+      }
+      showToast('Finding dismissed.');
+    },
+    [commitOverrides, overrides, showToast],
+  );
+
+  const handleUndoOverride = useCallback(() => {
+    if (overrideHistory.length === 0) return;
+    const prev = overrideHistory[overrideHistory.length - 1]!;
+    setOverrideHistory((h) => h.slice(0, -1));
+    commitOverrides(prev, false);
+    showToast('Last correction undone.');
+  }, [commitOverrides, overrideHistory, showToast]);
 
   const executeClear = useCallback(() => {
     setRawInput('');
+    setBaseAnalysis(null);
     setAnalysis(null);
+    setOverrides([]);
+    setOverrideHistory([]);
     setBriefState(null);
     setChecklist([]);
     setQuestions([]);
@@ -427,7 +674,7 @@ export default function App() {
     (sampleText: string, sampleTitle: string) => {
       setRawInput(sampleText);
       setValidationError(null);
-      void commitAnalysis(sampleText);
+      void commitAnalysis(sampleText, false);
       showToast(`Loaded "${sampleTitle}"`);
     },
     [commitAnalysis, showToast],
@@ -635,6 +882,14 @@ export default function App() {
         onOpenExplainer={() => setExplainerOpen(true)}
         onOpenShortcuts={() => setShortcutsOpen(true)}
         onOpenCommandPalette={() => setPaletteOpen(true)}
+        onOpenMyWords={() => setMyWordsOpen(true)}
+        customWordsCount={customWords.length}
+        textSize={textSize}
+        onChangeTextSize={setTextSize}
+        highContrast={highContrast}
+        onToggleHighContrast={() => setHighContrast((v) => !v)}
+        reduceMotion={skipAnimation}
+        onToggleReduceMotion={() => setSkipAnimation((v) => !v)}
         onLogoClick={() => {
           if (analysis) requestClear();
         }}
@@ -645,9 +900,12 @@ export default function App() {
         {!analysis || !activeBriefState ? (
           <div className="space-y-8">
             <EmptyState
+              forceStaticDemo={skipAnimation}
               onTryDemoSample={() => {
-                const demoSample = SAMPLE_REQUESTS[1] ?? SAMPLE_REQUESTS[0];
-                if (demoSample) handleSelectSample(demoSample.text, demoSample.title);
+                void import('../engine/samples').then(({ SAMPLE_REQUESTS }) => {
+                  const demoSample = SAMPLE_REQUESTS[1] ?? SAMPLE_REQUESTS[0];
+                  if (demoSample) handleSelectSample(demoSample.text, demoSample.title);
+                });
               }}
             />
             <InputPanel
@@ -659,6 +917,7 @@ export default function App() {
               }}
               onReview={() => void commitAnalysis(rawInput)}
               onSelectSample={handleSelectSample}
+              onTryGoldenExample={handleTryGoldenExample}
               onClear={executeClear}
               validationError={validationError}
             />
@@ -722,13 +981,18 @@ export default function App() {
               onChangeViewMode={setViewMode}
               focusedQuestionId={focusedQuestionId}
               onAskMissingFinding={handleAskMissingFinding}
+              onAddUserOverride={handleAddUserOverride}
+              onDemoteFinding={handleDemoteFinding}
+              onDismissFinding={handleDismissFinding}
+              canUndoOverride={overrideHistory.length > 0}
+              onUndoOverride={handleUndoOverride}
             />
           </Suspense>
         )}
       </main>
 
       {analysis && (
-        <div
+        <nav
           aria-label="Mobile quick actions"
           className="no-print sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-desk-border bg-desk-surface/95 px-3 py-2.5 flex items-center justify-between gap-2"
         >
@@ -743,7 +1007,7 @@ export default function App() {
           <button
             type="button"
             onClick={handleExportMd}
-            aria-label="Export Markdown (mobile)"
+            aria-label="Export .md (mobile)"
             className="inline-flex items-center justify-center gap-1 rounded-lg border border-desk-border bg-desk-paper px-3 py-1.5 text-xs font-medium text-desk-ink"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -758,7 +1022,7 @@ export default function App() {
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Clear
           </button>
-        </div>
+        </nav>
       )}
 
       <Footer onOpenExplainer={() => setExplainerOpen(true)} />
@@ -768,6 +1032,15 @@ export default function App() {
         )}
         {shortcutsOpen && (
           <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+        )}
+        {myWordsOpen && (
+          <MyWordsModal
+            open={myWordsOpen}
+            words={customWords}
+            onChangeWords={handleUpdateCustomWords}
+            onClearAll={handleClearCustomWords}
+            onClose={() => setMyWordsOpen(false)}
+          />
         )}
         {paletteOpen && (
           <CommandPalette
@@ -828,7 +1101,7 @@ export default function App() {
             onClick={() => void updateReady()}
             className="rounded-lg bg-brand px-2.5 py-1 font-semibold text-[var(--on-brand)] hover:bg-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            Refresh
+            Reload for the latest version
           </button>
           <button
             type="button"

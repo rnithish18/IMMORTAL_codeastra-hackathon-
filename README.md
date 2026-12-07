@@ -96,14 +96,17 @@ src/
     confirmation.ts    # Printable client confirmation sheet, branding & self-contained HTML exporter
     export.ts          # Full brief/checklist/questions Markdown & plain-text serializers
     samples.ts         # 8 built-in realistic sample gallery requests with "Notice:" hints
+    explain.ts         # Plain-text rule explainability ("Why this?" detector, ruleId, cues)
+    overrides.ts       # Human-in-the-loop "Teach the desk" overrides preserving all invariants
     workspaceBundle.ts # Lazy-loaded workspace analysis & export bundle facade
   ui/
-    App.tsx            # Root workspace controller, URL/theme/PWA state, privacy monitor, lazy chunking
-    utils/             # clipboard.ts, privacyMonitor.ts (PerformanceObserver + fetch/XHR audit)
-    components/        # WorkspaceView, OriginalPane (Fog/Fact lens, Marginalia, Minimap), ReviewTable,
+    App.tsx            # Root workspace controller, URL/theme/comfort/PWA state, privacy monitor, lazy chunking
+    utils/             # clipboard.ts, customDictionary.ts ("My words"), privacyMonitor.ts
+    components/        # WorkspaceView, OriginalPane (Fog/Fact, Marginalia, Minimap, Teach selection),
+                       # ReviewTable (Why this, Demote/Dismiss/Undo), WhyThisPopover, MyWordsModal,
                        # EvidenceThreads, ClarityMeter, BriefEditor (Compare slider, Undo/Redo, Ready-to-send),
                        # ChecklistEditor, QuestionsPanel, RequirementCards, ReadinessRadar, Toast,
-                       # ConfirmationSheet, InputPanel (8-card Sample Gallery), CommandPalette, ExplainerModal, ShortcutsDialog
+                       # ConfirmationSheet, InputPanel (Sample Gallery, Try golden), CommandPalette, ExplainerModal
   tests/
     engine/            # Detector, invariant, golden/bakery, differentiators, 15-case tuning + 10-case held-out, Tier 2 Hinglish/Tanglish & HTML export, robustness & export suites
     ui/                # React Testing Library + jsdom accessibility, Tier 1, Tier 2, Tier 3 & workflow suites
@@ -120,9 +123,8 @@ src/
 | `typescript` (`^5.8.3`) | Strict static typing | Apache-2.0 |
 | `tailwindcss`, `postcss`, `autoprefixer` | Utility CSS & theme tokens | MIT |
 | `lucide-react` | 1.5px consistent iconography | ISC |
-| `framer-motion` | Reduced-motion-safe UI motion | MIT |
-| `cmdk` | Keyboard command palette | MIT |
-| `@fontsource/fraunces`, `@fontsource/inter`, `@fontsource/jetbrains-mono` | Self-hosted fonts (zero external requests) | SIL OFL 1.1 / MIT |
+| `cmdk` | Keyboard command palette (lazy-loaded) | MIT |
+| `@fontsource/fraunces`, `@fontsource/inter`, `@fontsource/jetbrains-mono` | Self-hosted fonts trimmed to 3 `.woff2` files (`swap`) | SIL OFL 1.1 / MIT |
 | `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `jsdom` | Unit & UI test suite | MIT |
 | `axe-core`, `@playwright/test` | Automated accessibility & browser E2E checks | MPL-2.0 / Apache-2.0 |
 | `vite-plugin-pwa` | Offline manifest & prompt-update Service Worker (`static client-side app`) | MIT |
@@ -135,7 +137,7 @@ src/
 - **Rule-based deterministic engine & partial Hinglish/Tanglish support:** BriefReady relies on explicit lexicons and patterns (`77/77` Confirmed, `37/37` Unclear, `62/62` Missing on the 15-case tuning set; **`34/41` `82.9%` Confirmed, `9/11` `81.8%` Unclear, `41/42` `97.6%` Missing** on the untuned 10-case blind held-out set). Hinglish/Tanglish support covers curated mixed phrases (`jaldi`, `turant`, `simple sa`, `jaise <ref>`, `cheap and best`, `seekiram`, `konjam`, etc.) and is partial/rule-based; unseen idioms, spelled-out currencies, or novel verbs are missed rather than guessed. See [`docs/EVALUATION.md`](docs/EVALUATION.md).
 - **Static client-side PWA:** BriefReady installs and runs offline via a prompt-update Service Worker, but remains a 100% static client-side application with no backend sync or database.
 - **5,000-character cap:** Inputs longer than 5,000 characters analyze only the first 5,000 characters to guarantee `< 100 ms` responsiveness and exact offset alignment.
-- **External user testing & mobile CPU budget:** Five external human feedback sessions have not yet been collected and are left unfilled in [`docs/USER-TESTING.md`](docs/USER-TESTING.md). Lighthouse scores **100** Accessibility, **100** Best Practices, **100** SEO on both Desktop & Mobile, with **89** Desktop Performance (`0.7 s` LCP, `70 ms` TBT) and **65** Mobile Performance (`1.1 s` LCP, `0.004` CLS, `3,980 ms` 4x-throttled synthetic TBT from initial React mount + CSS/4-font layout).
+- **External user testing & mobile CPU budget:** Five external human feedback sessions have not yet been collected and are left unfilled in [`docs/USER-TESTING.md`](docs/USER-TESTING.md). Lighthouse scores **100** Accessibility, **100** Best Practices, **100** SEO on both Desktop & Mobile, with **79–85** Desktop Performance (`0.2–0.3 s` FCP/LCP, `330–470 ms` TBT) and **69–74** Mobile Performance (`0.8–0.9 s` FCP/LCP, `0.013` CLS, `1,470–6,300 ms` synthetic 4x-throttled TBT). Initial landing JS is `205.63 kB` (`63.44 kB` gzip) with 3 `.woff2` font files.
 
 ---
 

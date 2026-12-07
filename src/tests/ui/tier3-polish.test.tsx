@@ -19,7 +19,9 @@ describe('Tier 3 polish: Before/After slider, per-section Undo/Redo, and Ready-t
     const { container } = render(<App />);
 
     // Load Golden sample ("Build a modern website quickly")
-    await user.click(screen.getByRole('button', { name: /Vague website request/i }));
+    await user.click(
+      await screen.findByRole('button', { name: /Vague website request/i }, { timeout: 6000 }),
+    );
     expect(
       await screen.findByRole('heading', { name: /Evidence Review/i }, { timeout: 15000 }),
     ).toBeInTheDocument();

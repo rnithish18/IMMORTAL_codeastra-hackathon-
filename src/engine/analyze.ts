@@ -19,7 +19,7 @@ function toRawSpans(findings: readonly Finding[]): SpanLike[] {
     .map((f) => ({ start: f.start, end: f.end }));
 }
 
-function dedupeFindings(rawInput: string, candidates: readonly Finding[]): Finding[] {
+export function dedupeFindings(rawInput: string, candidates: readonly Finding[]): Finding[] {
   // Invariant 1 enforcement: never emit a confirmed/unclear finding without exact slice match
   const valid = candidates.filter((f) => {
     if (f.label === 'missing') return true;
@@ -68,12 +68,16 @@ function dedupeFindings(rawInput: string, candidates: readonly Finding[]): Findi
   return kept;
 }
 
+export interface AnalyzeOptions {
+  customVagueTerms?: readonly string[];
+}
+
 /**
  * Pure deterministic analysis pipeline.
  * Extension hook for Round 3: additional findings with source 'ai' or 'client-reply'
  * can be merged after rule detectors and re-fed into buildBrief / buildChecklist / buildQuestions.
  */
-export function analyze(input: string): Analysis {
+export function analyze(input: string, options?: AnalyzeOptions): Analysis {
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
 
   const normResult = normalizeInput(input);
@@ -116,7 +120,12 @@ export function analyze(input: string): Analysis {
     ...dates.filter((f) => f.label === 'unclear'),
     ...responsibilities.filter((f) => f.label === 'unclear'),
   ];
-  const vague = detectVagueTerms(normalized, segments, toRawSpans(preVagueUnclear));
+  const vague = detectVagueTerms(
+    normalized,
+    segments,
+    toRawSpans(preVagueUnclear),
+    options?.customVagueTerms ?? [],
+  );
 
   const spanned = dedupeFindings(input, [
     ...deliverables,

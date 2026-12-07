@@ -15,7 +15,7 @@ export type Category =
  * - 'ai': optional quote-verified LLM extraction (Round 3)
  * - 'client-reply': accepted answers from client reply loop (Round 3)
  */
-export type FindingSource = 'rule' | 'ai' | 'client-reply';
+export type FindingSource = 'rule' | 'user' | 'ai' | 'client-reply';
 
 export interface Finding {
   id: string;
@@ -28,6 +28,9 @@ export interface Finding {
   reason: string;
   source: FindingSource;
   detectorId: string;
+  ruleId?: string;
+  matchedBy?: string;
+  searchedCues?: string[];
   priority?: 1 | 2 | 3;
   /** Optional internal hint used by missing-decision suppression (e.g., 'photos' vs 'text'). */
   aspect?: string;

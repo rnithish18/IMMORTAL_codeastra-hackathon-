@@ -67,7 +67,9 @@ describe('Tier 1 polish & verifiable evidence features', () => {
     const { container } = render(<App />);
 
     // Hero Skip + Try it yourself button
-    await user.click(screen.getByRole('button', { name: /Skip demo animation/i }));
+    await user.click(
+      await screen.findByRole('button', { name: /Skip demo animation/i }, { timeout: 6000 }),
+    );
     expect(screen.getByText(/Before 20 Dec \(confirmed\)/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Try it yourself/i }));

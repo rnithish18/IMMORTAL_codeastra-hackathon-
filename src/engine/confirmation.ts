@@ -1,10 +1,11 @@
-import type { Finding, QuestionItem } from './types';
+import type { Finding, FindingSource, QuestionItem } from './types';
 
 export interface ConfirmationRow {
   id: string;
   category: string;
   topic: string;
   quote: string;
+  source?: FindingSource;
   status: 'pending' | 'correct' | 'needs-change';
 }
 
@@ -78,6 +79,7 @@ export function buildConfirmationSheet(
     category: f.category,
     topic: f.topic,
     quote: f.quote,
+    source: f.source,
     status: 'pending',
   }));
 

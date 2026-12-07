@@ -64,6 +64,8 @@ export function detectDates(
             ? 'Explicit calendar date stated verbatim.'
             : 'Explicit bounded timeframe stated verbatim.',
           detectorId: 'dates:confirmed',
+          ruleId: isAbsolute ? 'dates.explicit-calendar' : 'dates.bounded-window',
+          matchedBy: isAbsolute ? 'calendar date pattern' : 'bounded timeframe pattern',
         });
         if (f && f.start !== undefined && f.end !== undefined) {
           if (overlapsAny(f.start, f.end, coveredRaw)) continue;
@@ -85,6 +87,8 @@ export function detectDates(
         topic: 'deadline',
         reason: `Urgency expressed ("${um[0]}") with no concrete target date or window.`,
         detectorId: 'dates:urgency',
+        ruleId: 'dates.urgency-word',
+        matchedBy: `urgency cue: "${um[0]}"`,
         priority: 1,
       });
       if (f && f.start !== undefined && f.end !== undefined) {

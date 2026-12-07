@@ -19,7 +19,6 @@
     "@fontsource/inter": "^5.2.5",
     "@fontsource/jetbrains-mono": "^5.2.5",
     "cmdk": "^1.0.4",
-    "framer-motion": "^11.18.2",
     "lucide-react": "^0.487.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
@@ -41,6 +40,7 @@
     "eslint-plugin-react-refresh": "^0.4.19",
     "jsdom": "^26.1.0",
     "postcss": "^8.5.3",
+    "rollup-plugin-visualizer": "^7.3.0",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.30.1",
